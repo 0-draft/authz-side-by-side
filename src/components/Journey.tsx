@@ -5,6 +5,7 @@ import type { Scene } from '../core/scenes';
 import { REQUEST_FIELDS, type RequestField } from '../core/wire';
 import { splitOf } from '../core/verdicts';
 import { hh } from '../core/day';
+import { Chip, type Kind } from './Entity';
 import { JOURNEY_FIELD, JOURNEY_PHASE, UI, fill, type Lang } from '../i18n';
 
 export interface Lane {
@@ -36,6 +37,13 @@ const PHASES = ['ask', 'pack', 'decide', 'verdict'] as const;
 type Phase = (typeof PHASES)[number];
 const HOLD_MS: Record<Phase, number> = { ask: 1300, pack: 2600, decide: 1700, verdict: 0 };
 const LAST = PHASES.length - 1;
+
+const KIND: Record<RequestField, Kind> = {
+  subject: 'user',
+  action: 'action',
+  resource: 'object',
+  hour: 'context',
+};
 
 const chipText = (req: AccessRequest, f: RequestField) =>
   f === 'hour' ? hh(req.context.hour) : req[f];
@@ -175,7 +183,11 @@ function Stage({
             {REQUEST_FIELDS.map((f) => (
               <li key={f} className={`j-chip j-${f}`}>
                 <span className="j-chip-k">{t(JOURNEY_FIELD[f])}</span>
-                <span className="j-chip-v">{chipText(req, f)}</span>
+                <Chip
+                  kind={KIND[f]}
+                  value={f === 'hour' ? 'hour' : req[f]}
+                  label={chipText(req, f)}
+                />
               </li>
             ))}
           </ul>
@@ -197,7 +209,12 @@ function Stage({
                 <span className="j-wire">
                   <span className="j-carried">
                     {REQUEST_FIELDS.map((f) => (
-                      <span key={f} className="j-mini" data-dropped={!l.carried[f]}>
+                      <span
+                        key={f}
+                        className="j-mini"
+                        data-k={KIND[f]}
+                        data-dropped={!l.carried[f]}
+                      >
                         {chipText(req, f)}
                       </span>
                     ))}

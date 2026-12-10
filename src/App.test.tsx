@@ -23,7 +23,7 @@ describe('first paint', () => {
     // renderToStaticMarkup runs no effects, so this is exactly what a browser paints
     // before the sweep has produced a single row. Treating "not computed yet" as "no
     // disagreements" previously made the page assert that all 72 requests agreed, next
-    // to an empty grid, on a stage where 8 of them do not.
+    // to an empty grid, on stage 3, where 8 of them do not.
     //
     // The assertion is on the state the summary line is in, not on its wording. An
     // earlier version of this test matched an English sentence, and rewording that
@@ -169,5 +169,49 @@ describe('the walkthrough', () => {
     const html = render(lanesFor([['deny'], undefined, ['deny'], ['allow'], ['deny']]));
     expect(html).toContain('data-state="pending"');
     expect(html).not.toContain('data-odd="true"');
+  });
+});
+
+describe('the teaching chapters', () => {
+  const html = renderToStaticMarkup(<App />);
+  const attr = (name: string) =>
+    [...html.matchAll(new RegExp(`${name}="([^"]*)"`, 'g'))].map((m) => m[1]);
+
+  it('states every stored fact of the scenario, and nothing else', () => {
+    // The setting chapter is built from the scenario. If it were written by hand it could
+    // drift from what the engines are actually given, and the page would teach facts the
+    // comparison never used.
+    const expected = new Set<string>();
+    for (const [id, d] of Object.entries(DEFAULT_SCENARIO.documents)) {
+      expected.add(`owner:${d.owner}:${id}`);
+      expected.add(`in:${id}:${d.folder}`);
+      expected.add(`${d.isPublic ? 'public' : 'private'}:${id}:`);
+    }
+    for (const [id, f] of Object.entries(DEFAULT_SCENARIO.folders)) {
+      for (const admin of f.admins) expected.add(`admin:${admin}:${id}`);
+    }
+    expect(new Set(attr('data-fact'))).toEqual(expected);
+  });
+
+  it('names, as dropping the hour, exactly the engines whose call does not carry it', () => {
+    const req = SCENES[0].req;
+    const engines = [cedarEngine, regoEngine, casbinEngine, rebacEngine, rebacConditionsEngine];
+    const dropped = engines.filter((e) => !reaches(e, req, 'hour')).map((e) => e.meta.name);
+    const carried = engines.filter((e) => reaches(e, req, 'hour')).map((e) => e.meta.name);
+    expect(dropped).toEqual([rebacEngine.meta.name]);
+    expect(attr('data-hour-dropped')).toEqual([dropped.join('|')]);
+    expect(attr('data-hour-carried')).toEqual([carried.join('|')]);
+    // Between them, the two lists name every engine once.
+    expect([...carried, ...dropped].sort()).toEqual(engines.map((e) => e.meta.name).sort());
+  });
+
+  it('lists as forced exactly the rules the engines declare possible but forced', () => {
+    const engines = [cedarEngine, regoEngine, casbinEngine, rebacEngine, rebacConditionsEngine];
+    const all = ['R1', 'R2', 'R3', 'R4'];
+    const declared = engines.flatMap((e) => {
+      const s = e.project(DEFAULT_SCENARIO, all, 'en').support;
+      return all.filter((r) => s[r].level === 'awkward').map((r) => `${e.meta.id}:${r}`);
+    });
+    expect(new Set(attr('data-awkward')[0].split('|'))).toEqual(new Set(declared));
   });
 });

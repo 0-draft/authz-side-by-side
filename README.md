@@ -1,8 +1,12 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/0-draft/.github/main/images/marks/authz-playground-dark.png"><img alt="" src="https://raw.githubusercontent.com/0-draft/.github/main/images/marks/authz-playground-light.png" width="96"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/0-draft/.github/main/images/marks/authz-side-by-side-dark.png"><img alt="" src="https://raw.githubusercontent.com/0-draft/.github/main/images/marks/authz-side-by-side-light.png" width="96"></picture>
 
-# Authz Playground
+# Authz Side by Side
 
 Give Cedar, OPA / Rego, Casbin and ReBAC (Zanzibar) the same authorization rules, then watch where their answers diverge — and what each design gave up to draw its line where it did. A fifth engine runs the same ReBAC model with the conditions OpenFGA added later, so the gap and the fix sit side by side.
+
+It is written for engineers who have never studied authorization: the page starts from what an authorization check is and builds up chapter by chapter, so reading it from the top is enough.
+
+Live site: <https://0-draft.github.io/authz-side-by-side/>
 
 Everything runs in the browser. There is no backend.
 
@@ -34,11 +38,13 @@ condition business_hours(hour: int) {
 
 Relationships still decide who may edit; the condition, evaluated against the request context at check time, decides when. With it, the ReBAC model agrees with Cedar, Rego and Casbin on every request. It is rated possible but forced rather than native: a condition can only hang off a tuple, and R3 is about the request rather than any relationship, so every document needs a placeholder tuple whose only job is to carry the condition. OpenFGA enabled conditional tuples by default in v1.4.0 (December 2023); SpiceDB had shipped the same mechanism earlier, as experimental caveats in v1.14.0 (November 2022). A conditional tuple checked without the context it needs is reported as an error rather than a quiet deny, as OpenFGA does.
 
-The page opens with an animated walkthrough. Pick a moment (Alice editing her own doc at 08:00, say), and the request is packed into each engine's own call, each engine answers, and the verdicts land side by side. The call each lane shows is the payload its evaluator really passes (`wire()` on every engine), and a field is drawn falling away only when changing it provably leaves that payload untouched. That is how the hour visibly never reaches the classic ReBAC model.
+The page is written to be read from the top by an engineer who has never studied authorization, in numbered chapters. It starts with what an authorization check is (one question: who, does what, to which thing, under what circumstances; answered only from the rules, the stored facts and the question itself), then lays out the setting as stored facts drawn straight from the scenario ("alice is the owner of design-doc"), with one colour per kind of value and drawn portraits for the people. The four rules and the five engines follow, then the walkthrough, the lab, a short list of takeaways, the production cases and a glossary. The takeaways that name engines are computed from `wire()` and the declared support table, not written by hand.
 
-Below it, eight cards tie each rule to a system that faced it in production: Google Drive's folder inheritance in the Zanzibar paper, Netflix adding SpiceDB caveats when relationships alone left new servers locked out, AWS Verified Access writing Cedar against request `context`, Airbnb's Himeji, Uber's CEL conditions, Gatekeeper's Rego, Argo CD's Casbin RBAC, and the First American Financial exposure as the cost of having no check at all. Every card cites its source, and a test holds each card's "Play this" moment to the rule the card is about.
+The walkthrough is animated. Pick a moment (Alice editing her own doc at 08:00, say), and the request is packed into each engine's own call, each engine answers, and the verdicts land side by side. The call each lane shows is the payload its evaluator really passes (`wire()` on every engine), and a field is drawn falling away only when changing it provably leaves that payload untouched. That is how the hour visibly never reaches the classic ReBAC model.
 
-The lab then adds the rules one at a time and asks one question at every hour of the day: each engine's answer is drawn as a timing trace, with the hours where they disagree marked in red. Below it, all 72 requests of the stage are laid out by action, resource and hour.
+After the takeaways, eight cards tie each rule to a system that faced it in production: Google Drive's folder inheritance in the Zanzibar paper, Netflix adding SpiceDB caveats when relationships alone left new servers locked out, AWS Verified Access writing Cedar against request `context`, Airbnb's Himeji, Uber's CEL conditions, Gatekeeper's Rego, Argo CD's Casbin RBAC, and the First American Financial exposure as the cost of having no check at all. Every card cites its source (folded under the card's details), and a test holds each card's "Play this" moment to the rule the card is about.
+
+The lab starts with only the first rule and adds the rest one at a time, and asks one question at every hour of the day: each engine's answer is drawn as a timing trace, with the hours where they disagree marked in red. Below it, all 72 requests of the stage are laid out by action, resource and hour.
 
 The Rego policy can also be edited on the page. OPA compiles each edit, runs it against every request in the map, and lists the requests whose decision changed from the shipped policy.
 
