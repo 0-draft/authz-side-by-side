@@ -1,8 +1,12 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/0-draft/.github/main/images/marks/authz-playground-dark.png"><img alt="" src="https://raw.githubusercontent.com/0-draft/.github/main/images/marks/authz-playground-light.png" width="96"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/0-draft/.github/main/images/marks/authz-side-by-side-dark.png"><img alt="" src="https://raw.githubusercontent.com/0-draft/.github/main/images/marks/authz-side-by-side-light.png" width="96"></picture>
 
 # Authz Side by Side
 
 Give Cedar, OPA / Rego, Casbin and ReBAC (Zanzibar) the same authorization rules, then watch where their answers diverge — and what each design gave up to draw its line where it did. A fifth engine runs the same ReBAC model with the conditions OpenFGA added later, so the gap and the fix sit side by side.
+
+It is written for engineers who have never studied authorization: the page starts from what an authorization check is and builds up chapter by chapter, so reading it from the top is enough.
+
+Live site: <https://0-draft.github.io/authz-side-by-side/>
 
 Everything runs in the browser. There is no backend.
 
