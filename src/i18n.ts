@@ -40,8 +40,8 @@ export const UI = {
     ja: '誰が何をしてよいか。同じ4つのルールを5つの認可エンジンで',
   },
   intro: {
-    en: 'Google built Zanzibar for sharing in Drive and YouTube. AWS built Cedar. Kubernetes platforms use OPA. Here the same four rules go into Cedar, OPA / Rego, Casbin, Zanzibar-style ReBAC and ReBAC with conditions. One of them cannot write the third rule at all, and the page shows where and why. Everything runs in your browser.',
-    ja: 'Google は Drive や YouTube の共有のために Zanzibar を作った。AWS は Cedar を作った。Kubernetes の基盤では OPA が使われている。ここでは同じ4つのルールを Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC、条件付き ReBAC に書かせる。そのうち1つは3つ目のルールをそもそも書けない。どこで、なぜそうなるのかをこのページで見せる。判定はすべてブラウザ内で行う。',
+    en: 'Every app has to decide who may do what. Here one small office’s four rules are handed to five authorization engines: Cedar, OPA / Rego, Casbin, Zanzibar-style ReBAC, and ReBAC with conditions. Four of them always agree. One cannot write the third rule at all, and the page shows exactly where and why. Everything runs in your browser.',
+    ja: 'どんなアプリも「誰が何をしてよいか」を決めなければならない。ここでは小さな会社の4つのルールを、Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC、条件付き ReBAC の5つの認可エンジンに渡す。4つは常に同じ答えを出す。1つは3つ目のルールをそもそも書けない。それがどこで、なぜ起きるのかをこのページで見せる。判定はすべてブラウザ内で行う。',
   },
   regoLoading: {
     en: 'Loading the OPA compiler, a WebAssembly module of about 8 MB gzipped (40 MB unpacked). Rego joins the comparison when it arrives.',
@@ -178,8 +178,8 @@ export const UI = {
   },
   casesHeading: { en: 'The same rules, in production', ja: '同じルールを本番で使っている例' },
   casesLede: {
-    en: 'Each rule on this page is a small copy of a problem a real company wrote about. Every card quotes its source; “Play this” loads the matching moment above.',
-    ja: 'このページの各ルールは、実在の企業が書き残した問題の縮小版である。カードの内容はすべて出典から引いている。「再生する」を押すと、上のアニメーションで対応する場面を流す。',
+    en: 'Each rule on this page is a small copy of a problem a real company wrote about. “Play this” runs the matching moment in chapter %1; the code, figures and sources are under each card’s details.',
+    ja: 'このページの各ルールは、実在の企業が書き残した問題の縮小版である。「再生する」を押すと %1 章で対応する場面を流す。コード、数字、出典は各カードの「詳細と出典」にある。',
   },
   casesTry: { en: 'Play this', ja: '再生する' },
   casesSource: { en: 'Source:', ja: '出典:' },
@@ -272,3 +272,236 @@ export const RULE_BASIS = {
 export function fill(s: string, ...args: (string | number)[]): string {
   return s.replace(/%(\d)/g, (_, i) => String(args[Number(i) - 1] ?? ''));
 }
+
+/**
+ * Copy for the chapters that teach the basics before the comparison starts.
+ *
+ * Definitions follow primary sources: NIST CSRC glossary (authentication, authorization,
+ * RBAC from SP 800-53r5, ABAC from SP 800-162, PDP / PEP), the OWASP Authorization Cheat
+ * Sheet, the Zanzibar paper (USENIX ATC 2019, tuple grammar and Check), OpenFGA's
+ * authorization-concepts and conditions pages, SpiceDB's caveats page, and the AuthZEN
+ * Authorization API 1.0 (context as "the environment of the access evaluation request").
+ */
+export const GUIDE = {
+  toc: { en: 'Contents', ja: '目次' },
+  readFromTop: {
+    en: 'No background in authorization needed. Read from the top: each chapter uses only what the ones before it explained.',
+    ja: '認可の前提知識は要らない。上から順に読めば、各章は前の章で説明したことだけを使って進む。',
+  },
+
+  primerHeading: { en: 'What authorization is', ja: '認可とは何か' },
+  primerAuthn: {
+    en: 'Authentication checks who someone is: a password, a passkey, “Sign in with Google”. Authorization comes after it and decides what that someone may do. This page is only about the second.',
+    ja: '認証 (authentication) は「相手が誰か」を確かめる。パスワード、パスキー、「Google でログイン」がそれにあたる。認可 (authorization) はその後に来て、「その人が何をしてよいか」を決める。このページが扱うのは後者だけである。',
+  },
+  primerQuestion: {
+    en: 'Every authorization check is one question with the same four parts:',
+    ja: '認可の判定は、毎回同じ4つの部品でできた1つの問いである。',
+  },
+  primerWho: { en: 'who', ja: '誰が' },
+  primerDoes: { en: 'wants to do what', ja: '何を' },
+  primerTo: { en: 'to which thing', ja: 'どれに' },
+  primerWhen: { en: 'under what circumstances', ja: 'どんな状況で' },
+  primerFlowApp: { en: 'Your app', ja: 'アプリ' },
+  primerFlowAsk: { en: 'asks', ja: '問い合わせる' },
+  primerFlowEngine: { en: 'Authorization engine', ja: '認可エンジン' },
+  primerFlowRules: { en: 'the rules (the policy)', ja: 'ルール (ポリシー)' },
+  primerFlowFacts: {
+    en: 'the stored facts (who owns what)',
+    ja: '保存された事実 (誰が何を持っているか)',
+  },
+  primerFlowAnswer: { en: 'allow or deny', ja: '許可 か 拒否' },
+  primerThree: {
+    en: 'The engine answers from three things only: the rules it was given, the facts it has stored, and the question itself. Something that is in none of the three cannot change the answer. That one sentence is the whole story of this page.',
+    ja: 'エンジンが答えの材料にできるのは3つだけである。与えられたルール、保存している事実、そして問いそのもの。この3つのどれにも入っていない情報は、答えを変えられない。このページの話は、すべてこの一文に行き着く。',
+  },
+  primerDeny: {
+    en: 'Every engine on this page is set up to say no unless a rule says yes. Cedar and the two ReBAC models work that way by design: no permit, or no path, means no. Casbin and Rego are configured to here (Casbin’s policy effect only allows on a matching allow row; the Rego policy declares default allow := false).',
+    ja: 'このページのエンジンは、どれも「許可するルールがなければ拒否」で動く。Cedar と2つの ReBAC は設計としてそうなっている (permit がない、経路がないなら拒否)。Casbin と Rego は設定でそうしている (Casbin の policy effect は allow の行に一致したときだけ許可し、Rego のポリシーは default allow := false を宣言している)。',
+  },
+  primerModels: {
+    en: 'Three families of access control come up again and again:',
+    ja: 'アクセス制御の考え方には、よく出てくる3つの系統がある。',
+  },
+  modelRbac: {
+    en: 'permissions come with a role. Give someone the editor role, and they get what editors get.',
+    ja: '権限はロールに付く。誰かに editor ロールを与えれば、editor の権限が付いてくる。',
+  },
+  modelAbac: {
+    en: 'the decision reads attributes of the person and of the resource, and conditions of the environment, such as the time of day.',
+    ja: '人やリソースの属性と、時刻のような環境の条件を読んで判定する。',
+  },
+  modelRebac: {
+    en: 'the decision follows relationships, such as “owner of” or “in folder”, like paths through a graph.',
+    ja: '「owner である」「フォルダに入っている」といった関係を、グラフの経路のように辿って判定する。',
+  },
+
+  worldHeading: { en: 'The setting: a small office', ja: '舞台: 小さな会社' },
+  worldLede: {
+    en: 'People: %1. Folders: %2. Documents: %3. These are the stored facts every engine is given, one per line.',
+    ja: '人 %1 人、フォルダ %2 つ、文書 %3 つ。各エンジンに与える「保存された事実」を1行に1つずつ並べる。',
+  },
+  factOwner: { en: '%1 is the owner of %2', ja: '%1 は %2 の owner' },
+  factAdmin: { en: '%1 is an admin of %2', ja: '%1 は %2 の admin' },
+  factIn: { en: '%1 is in %2', ja: '%1 は %2 に入っている' },
+  factPublic: { en: '%1 is public', ja: '%1 は公開されている' },
+  factPrivate: { en: '%1 is not public', ja: '%1 は公開されていない' },
+  factHours: {
+    en: 'Office hours are 09:00 to 17:59.',
+    ja: '営業時間は 9:00 から 17:59 まで。',
+  },
+  notStoredHead: { en: 'Not on the list:', ja: 'この一覧にないもの:' },
+  notStored: {
+    en: 'what time it is when someone asks. Nobody stores that. It exists only in the question.',
+    ja: '誰かが操作しようとした時刻。これは誰も保存していない。問いの中にしかない。',
+  },
+  legendUser: { en: 'person', ja: '人' },
+  legendAction: { en: 'action or relation', ja: '操作・関係' },
+  legendObject: { en: 'document or folder', ja: '文書・フォルダ' },
+  legendContext: { en: 'request context', ja: 'リクエストの状況' },
+
+  rosterHeading: { en: 'The five engines', ja: '5つのエンジン' },
+  rosterLede: {
+    en: 'Five different answers to the same job. Here are their names; the next chapter shows what each one is actually handed.',
+    ja: '同じ仕事に対する5通りの答え方。ここでは名前と出自だけ押さえる。各エンジンに実際に何が渡るかは次の章で見る。',
+  },
+  rosterFrom: { en: 'From', ja: '出自' },
+  rosterSince: { en: 'Since', ja: '登場' },
+  rosterHow: { en: 'How rules are written', ja: 'ルールの書き方' },
+
+  nextRule: { en: 'Add the next rule: %1', ja: '次のルールを足す: %1' },
+  allRules: {
+    en: 'All four rules are in force. Everything in the lab below now runs with all of them.',
+    ja: '4つのルールがすべて有効になった。以下のラボはすべて、この4つで動いている。',
+  },
+
+  takeHeading: { en: 'What to take away', ja: 'まとめ' },
+  take1: {
+    en: 'Three of the four rules use facts that can be stored ahead of time. On those, all five engines agree: stages 1 and 2 have no disagreement at all, and every disagreement on this page is about the hour.',
+    ja: '4つのルールのうち3つは、前もって保存できる事実を使う。それらについては5つのエンジンすべての答えが一致する。ステージ1と2では不一致が1件もなく、このページで起きる不一致はすべて時刻をめぐるものである。',
+  },
+  take2: {
+    en: 'An engine can only weigh what its question carries. The hour reaches %1. It never reaches %2, so the office-hours rule cannot be written there at all.',
+    ja: 'エンジンは、問いに入っているものしか判断材料にできない。時刻は %1 には届く。%2 には届かないため、営業時間のルールはそこではそもそも書けない。',
+  },
+  take3: {
+    en: 'Being able to write a rule is not the same as it fitting the language. Possible but forced here: %1.',
+    ja: '書けることと、その言語に自然に収まることは別である。このページで「書けるが不自然」なもの: %1。',
+  },
+  take4: {
+    en: 'Conditions are how ReBAC closed the gap: relationships still say who, and a condition checked against the request’s context says when. OpenFGA turned conditional tuples on by default in v1.4.0 (December 2023); SpiceDB calls the same idea caveats.',
+    ja: 'ReBAC はこの穴を condition で埋めた。「誰か」は今まで通り関係が決め、「いつか」はリクエストの context に対して評価する condition が決める。OpenFGA は v1.4.0 (2023年12月) で条件付きタプルを既定で有効にした。SpiceDB では同じ仕組みを caveat と呼ぶ。',
+  },
+  take5: {
+    en: 'When choosing: if your rules are mostly about who is related to what (sharing, folders, teams), a ReBAC engine models them directly. If they depend on the request itself (time, device, network), you need an engine whose question has room for context, or ReBAC with conditions.',
+    ja: '選ぶときの目安: ルールの大半が「誰が何とどういう関係か」(共有、フォルダ、チーム) なら、ReBAC がそのまま表せる。リクエストそのもの (時刻、端末、ネットワーク) に依存するなら、問いに context を入れられるエンジンか、condition 付きの ReBAC が要る。',
+  },
+
+  casesMore: { en: 'Details and sources', ja: '詳細と出典' },
+
+  glossHeading: { en: 'Glossary', ja: '用語集' },
+  glossLede: {
+    en: 'The words this page uses, in the sense it uses them.',
+    ja: 'このページで使う言葉と、ここでの意味。',
+  },
+  glossary: [
+    {
+      term: { en: 'Authentication', ja: '認証 (authentication)' },
+      def: {
+        en: 'Verifying who a user, process or device is.',
+        ja: 'ユーザー、プロセス、デバイスが誰であるかを確かめること。',
+      },
+    },
+    {
+      term: { en: 'Authorization', ja: '認可 (authorization)' },
+      def: {
+        en: 'The decision to permit or deny a subject access to something.',
+        ja: 'サブジェクトに対象へのアクセスを許可するか拒否するかの決定。',
+      },
+    },
+    {
+      term: { en: 'Policy', ja: 'ポリシー (policy)' },
+      def: {
+        en: 'The rules an engine evaluates, written in that engine’s own language.',
+        ja: 'エンジンが評価するルール。エンジンごとの言語で書く。',
+      },
+    },
+    {
+      term: { en: 'Subject (principal, user)', ja: 'サブジェクト (principal, user)' },
+      def: {
+        en: 'Who is asking. Cedar calls it the principal; Zanzibar calls it the user.',
+        ja: '操作しようとしている主体。Cedar では principal、Zanzibar では user と呼ぶ。',
+      },
+    },
+    {
+      term: { en: 'Action and relation', ja: 'アクション と リレーション' },
+      def: {
+        en: 'What the subject wants to do. Zanzibar asks about a relation (editor) rather than an action (edit); this page maps each action to a relation.',
+        ja: 'サブジェクトがしたいこと。Zanzibar は action (edit) ではなく relation (editor) を問う。このページでは各 action を relation に対応づけている。',
+      },
+    },
+    {
+      term: { en: 'Resource (object)', ja: 'リソース (object)' },
+      def: {
+        en: 'The thing being acted on: here, a document.',
+        ja: '操作される対象。このページでは文書。',
+      },
+    },
+    {
+      term: { en: 'Context', ja: 'コンテキスト (context)' },
+      def: {
+        en: 'Facts about the request itself, such as the time it is made. They are stored nowhere and arrive with the question.',
+        ja: 'リクエストそのものに関する事実。いつ操作しようとしたか、など。どこにも保存されず、問いと一緒に届く。',
+      },
+    },
+    {
+      term: { en: 'RBAC (role-based access control)', ja: 'RBAC (ロールベース)' },
+      def: {
+        en: 'Access granted through roles: a user takes on a role, and the role carries the permissions.',
+        ja: 'ロールを通じてアクセスを与える方式。ユーザーがロールを持ち、権限はロールに付く。',
+      },
+    },
+    {
+      term: { en: 'ABAC (attribute-based access control)', ja: 'ABAC (属性ベース)' },
+      def: {
+        en: 'Decisions from attributes of the subject and the object, environment conditions, and policies written in terms of them.',
+        ja: 'サブジェクトと対象の属性、環境の条件、それらで書かれたポリシーから判定する方式。',
+      },
+    },
+    {
+      term: { en: 'ReBAC (relationship-based access control)', ja: 'ReBAC (関係ベース)' },
+      def: {
+        en: 'Decisions from relationships between users and objects, and between objects themselves.',
+        ja: 'ユーザーと対象の関係、対象どうしの関係から判定する方式。',
+      },
+    },
+    {
+      term: { en: 'Relationship tuple', ja: '関係タプル (relationship tuple)' },
+      def: {
+        en: 'One stored relationship. Zanzibar writes it object#relation@user, as in document:design-doc#owner@user:alice.',
+        ja: '保存された関係1つ分。Zanzibar では object#relation@user と書く。例: document:design-doc#owner@user:alice。',
+      },
+    },
+    {
+      term: { en: 'Condition (caveat)', ja: 'condition (caveat)' },
+      def: {
+        en: 'An expression attached to a relationship tuple and evaluated against the request’s context at check time. OpenFGA calls it a condition, SpiceDB a caveat.',
+        ja: '関係タプルに付ける式で、check の時点でリクエストの context に対して評価する。OpenFGA では condition、SpiceDB では caveat と呼ぶ。',
+      },
+    },
+    {
+      term: { en: 'Default deny', ja: 'デフォルト拒否 (default deny)' },
+      def: {
+        en: 'When no rule allows a request, the answer is deny. Cedar works this way by design; in Rego it is something the policy declares.',
+        ja: '許可するルールが1つもなければ拒否になること。Cedar は設計としてそう動く。Rego ではポリシー側で宣言する。',
+      },
+    },
+    {
+      term: { en: 'PDP and PEP', ja: 'PDP と PEP' },
+      def: {
+        en: 'The policy decision point decides (every engine on this page is one). The policy enforcement point asks it and acts on the answer: your app, a gateway, a proxy.',
+        ja: 'PDP (policy decision point) は判定する側で、このページのエンジンはどれもこれにあたる。PEP (policy enforcement point) は PDP に問い合わせ、答えに従って実際に通す・止める側。アプリ、ゲートウェイ、プロキシなど。',
+      },
+    },
+  ] satisfies { term: L; def: L }[],
+};
