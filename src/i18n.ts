@@ -391,8 +391,8 @@ export const GUIDE = {
     ja: '書けることと、その言語に自然に収まることは別である。このページで「書けるが不自然」なもの: %1。',
   },
   takeShape: {
-    en: 'Giving the same answers does not make two engines alike. Cedar limits its language on purpose, so a policy can be checked against a schema before it runs and analyzed by tools. Rego accepts any JSON and can express almost anything, so a misspelled field only shows up when a request is evaluated.',
-    ja: '答えがすべて一致しても、エンジンの性格まで同じとは限らない。Cedar は言語を意図的に絞っており、ポリシーを実行前にスキーマで検査し、ツールで解析できる。Rego は任意の JSON を受け取り、ほぼ何でも書ける。そのぶん、フィールド名の綴り誤りは評価するまで表に出ない。',
+    en: 'Giving the same answers does not make two engines alike. Cedar limits its language on purpose, so a policy can be checked against a schema before it runs and analyzed by tools. Rego accepts any JSON and can express almost anything, and a misspelled field is not an error: the rule just stops matching, and the request is denied without a word.',
+    ja: '答えがすべて一致しても、エンジンの性格まで同じとは限らない。Cedar は言語を意図的に絞っており、ポリシーを実行前にスキーマで検査し、ツールで解析できる。Rego は任意の JSON を受け取り、ほぼ何でも書ける。そのぶん、フィールド名の綴りを誤ってもエラーにはならない。ルールが成立しなくなり、何も言わずに拒否される。',
   },
   take4: {
     en: 'Zanzibar answers every check from stored tuples alone, which is how Google runs it over trillions of access control lists with consistent answers. Facts that are not stored were left out by design. Conditions are how ReBAC later closed that gap: relationships still say who, and a condition checked against the request’s context says when. OpenFGA turned conditional tuples on by default in v1.4.0 (December 2023); SpiceDB calls the same idea caveats.',

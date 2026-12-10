@@ -135,8 +135,8 @@ export const casbinEngine: PolicyEngine = {
     id: 'casbin',
     name: 'Casbin',
     paradigm: {
-      en: 'A config file that picks the model, plus a table of rules',
-      ja: 'モデルを選ぶ設定ファイルと、ルールの表',
+      en: 'A model file whose matcher expression holds the logic, plus a table of rules',
+      ja: 'ロジックを matcher 式に書くモデルファイルと、ルールの表',
     },
     year: 2017,
     origin: 'Yang Luo / Apache Casbin (incubating since 2026)',

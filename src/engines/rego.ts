@@ -153,8 +153,8 @@ export const regoEngine: PolicyEngine = {
             2,
           ),
           note: {
-            en: 'Data is arbitrary JSON with no schema, so a typo is not caught until evaluation time.',
-            ja: 'data はスキーマのない任意の JSON であるため、綴りの誤りは評価時まで検出されない。',
+            en: 'Data is arbitrary JSON with no schema. A misspelled field is not an error: the reference is undefined, the rule does not match, and the request is quietly denied.',
+            ja: 'data はスキーマのない任意の JSON である。フィールド名を誤ってもエラーにはならず、参照が undefined になってルールが成立せず、黙って拒否される。',
           },
         },
       ],
