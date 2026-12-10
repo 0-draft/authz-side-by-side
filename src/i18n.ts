@@ -1,7 +1,9 @@
 export type Lang = 'en' | 'ja';
 export const LANGS: Lang[] = ['en', 'ja'];
 export const DEFAULT_LANG: Lang = 'en';
-const STORAGE_KEY = 'authz-playground.lang';
+const STORAGE_KEY = 'authz-side-by-side.lang';
+// The key used before the project was renamed. Read once so a saved choice survives.
+const OLD_STORAGE_KEY = 'authz-playground.lang';
 
 /** A piece of localized content. Both languages are always present. */
 export interface L {
@@ -11,7 +13,7 @@ export interface L {
 
 export function readStoredLang(): Lang {
   try {
-    const v = localStorage.getItem(STORAGE_KEY);
+    const v = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(OLD_STORAGE_KEY);
     if (v === 'en' || v === 'ja') return v;
   } catch {
     // private browsing or blocked storage: fall through to the default
@@ -32,8 +34,8 @@ export const LANG_LABEL: Record<Lang, string> = { en: 'English', ja: '日本語'
 /** Interface copy. Domain content (requirements, engines) lives next to its data. */
 export const UI = {
   docTitle: {
-    en: 'Authz Playground: the same rules in Cedar, Rego, Casbin and Zanzibar',
-    ja: 'Authz Playground: Cedar、Rego、Casbin、Zanzibar に同じ要件を与える',
+    en: 'Authz Side by Side: the same rules in Cedar, Rego, Casbin and Zanzibar',
+    ja: 'Authz Side by Side: Cedar、Rego、Casbin、Zanzibar に同じ要件を与える',
   },
   title: {
     en: 'Who may do what? The same four rules in five authorization engines.',

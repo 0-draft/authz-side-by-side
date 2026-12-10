@@ -62,7 +62,7 @@ const SCENARIO = DEFAULT_SCENARIO;
 // the decision actually flipping rather than sampling the middle of the day twice.
 const MAP_HOURS = [8, 9, 17, 18];
 const MAP_REQUESTS = enumerateRequests(SCENARIO, MAP_HOURS, [true]);
-const REPO = 'https://github.com/0-draft/authz-playground';
+const REPO = 'https://github.com/0-draft/authz-side-by-side';
 
 /**
  * Hands the event loop back so a long sweep cannot freeze the page.
@@ -424,7 +424,7 @@ export default function App() {
 
       <header className="masthead">
         <div className="masthead-top">
-          <p className="wordmark">Authz Playground</p>
+          <p className="wordmark">Authz Side by Side</p>
           <div className="masthead-tools">
             <a href={REPO}>{t(UI.source)}</a>
             <div className="langswitch" role="group" aria-label={t(UI.langLabel)}>
