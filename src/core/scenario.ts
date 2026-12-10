@@ -46,7 +46,7 @@ export const REQUIREMENTS: Record<string, Requirement> = {
     name: { en: 'Owner', ja: '持ち主' },
     label: {
       en: 'The owner of a document can edit it',
-      ja: 'document の owner は編集できる',
+      ja: '文書の所有者は編集できる',
     },
   },
   R2: {
@@ -70,7 +70,7 @@ export const REQUIREMENTS: Record<string, Requirement> = {
     name: { en: 'Public', ja: '公開' },
     label: {
       en: 'Anyone can view a public document',
-      ja: 'public な document は誰でも閲覧できる',
+      ja: '公開文書は誰でも閲覧できる',
     },
   },
 };
@@ -102,7 +102,7 @@ export const STEPS: Step[] = [
   },
   {
     id: 2,
-    title: { en: 'Relationships must be traversed', ja: '関係の traversal が必要になる' },
+    title: { en: 'Relationships must be traversed', ja: '関係を辿る必要がある' },
     added: 'R2',
     pain: {
       en: 'Permission now depends on the admins of the containing folder, so the answer requires following a relationship.',

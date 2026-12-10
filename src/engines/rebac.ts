@@ -179,8 +179,8 @@ function buildDsl(requirements: readonly string[], lang: Lang, variant: Variant)
         ? '# 関係の定義しか書けず、時刻を与える場所が存在しないためである。'
         : '# It defines relations and nothing else, with nowhere to put a time of day.',
       lang === 'ja'
-        ? '# OpenFGA はまさにこの穴を埋めるため、後年 condition ブロックを追加した。'
-        : '# OpenFGA added condition blocks years later to close exactly this gap.',
+        ? '# OpenFGA はこの穴を埋めるため、のちに condition ブロックを追加した。'
+        : '# OpenFGA later added condition blocks to close this gap.',
     );
   }
   return lines.join('\n');
@@ -407,7 +407,7 @@ const SHARED_SUPPORT: Record<'R1' | 'R2' | 'R4', RequirementSupport> = {
   R2: {
     level: 'native',
     note: {
-      en: 'This is tuple-to-userset (admin from parent) exactly, the shape Zanzibar is built for.',
+      en: 'This is tuple-to-userset (admin from parent), the shape Zanzibar is built for.',
       ja: 'tuple-to-userset (admin from parent) そのものであり、Zanzibar が最も得意とする形である。',
     },
   },
@@ -425,8 +425,8 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R3: {
     level: 'impossible',
     note: {
-      en: 'The model has no notion of request-time context. check(user, relation, object) has three arguments and none of them can carry a time. OpenFGA added Conditions years later to close exactly this gap.',
-      ja: 'このモデルにはリクエスト時の context という概念が存在しない。check(user, relation, object) の3項に時刻を与える場所がない。OpenFGA が後年 Conditions を追加したのは、この欠落を補うためである。',
+      en: 'The model has no notion of request-time context. check(user, relation, object) has three arguments and none of them can carry a time. OpenFGA later added Conditions to close this gap.',
+      ja: 'このモデルにはリクエスト時の context という概念が存在しない。check(user, relation, object) の3項に時刻を与える場所がない。OpenFGA がのちに Conditions を追加したのは、この欠落を補うためである。',
     },
   },
 };
@@ -439,8 +439,8 @@ const CONDITIONS_SUPPORT: Record<string, RequirementSupport> = {
     // That cost is what keeps this from being rated native beside Cedar and Rego.
     level: 'awkward',
     note: {
-      en: 'Conditions are built in, and check() takes the request context as a fourth argument. But a condition can only be attached to a tuple, and the office-hours rule is about the request rather than any relationship. So each document gets a placeholder wildcard tuple that exists only to carry business_hours, joined to the grant with `and`, and the tuple set grows with the documents. OpenFGA enabled conditions by default in v1.4 (2023); SpiceDB had already shipped them as experimental caveats in v1.14 (2022).',
-      ja: 'condition は言語に組み込まれており、check() はリクエストの context を第4引数として受け取る。ただし condition はタプルにしか付けられず、営業時間のルールはどの関係でもなくリクエストについての要件である。そのため document ごとに business_hours を運ぶためだけの wildcard タプルを置き、`and` で付与と結ぶことになり、タプルは document の数だけ増える。OpenFGA は v1.4 (2023年) で condition を既定で有効にした。SpiceDB はそれより早く v1.14 (2022年) で同じ仕組みを実験的な caveat として出している。',
+      en: 'Conditions are built in, and check() takes the request context as a fourth argument. But a condition can only be attached to a tuple, and the office-hours rule is about the request rather than any relationship. So in this page’s model each document gets a placeholder wildcard tuple that exists only to carry business_hours, joined to the grant with `and`, and the tuple set grows with the documents. OpenFGA enabled conditions by default in v1.4 (2023); SpiceDB had already shipped them as experimental caveats in v1.14 (2022).',
+      ja: 'condition は言語に組み込まれており、check() はリクエストの context を第4引数として受け取る。ただし condition はタプルにしか付けられず、営業時間のルールはどの関係でもなくリクエストについての要件である。そのためこのページのモデルでは、document ごとに business_hours を運ぶためだけの wildcard タプルを置き、`and` で付与と結ぶことになり、タプルは document の数だけ増える。OpenFGA は v1.4 (2023年) で condition を既定で有効にした。SpiceDB はそれより早く v1.14 (2022年) で同じ仕組みを実験的な caveat として出している。',
     },
   },
 };
@@ -552,8 +552,8 @@ function projectRebac(
         note:
           variant === 'classic'
             ? {
-                en: 'The classic model defines relations and nothing else, with no place for a condition. Present-day OpenFGA can attach one with a condition block — the next engine does exactly that — so what is demonstrated here is the original gap, not a limitation of the product today.',
-                ja: '古典的なモデルは関係の定義のみで構成され、条件を書く場所が無い。現在の OpenFGA は condition ブロックで条件を付与でき、次のエンジンがまさにそれを行う。ここで示しているのは当時の欠落であって現行製品の制約ではない。',
+                en: 'The classic model defines relations and nothing else, with no place for a condition. Present-day OpenFGA can attach one with a condition block — the next engine does that — so what is demonstrated here is the original gap, not a limitation of the product today.',
+                ja: '古典的なモデルは関係の定義のみで構成され、条件を書く場所が無い。現在の OpenFGA は condition ブロックで条件を付与でき、次のエンジンがそれを行う。ここで示しているのは当時の欠落であって現行製品の制約ではない。',
               }
             : {
                 en: 'The grant is unchanged from the classic model. within_hours is the only addition: a relation every user holds, but only while business_hours is true, intersected with the grant by `and`.',
@@ -584,8 +584,8 @@ export const rebacEngine: PolicyEngine = {
     id: 'rebac',
     name: 'ReBAC (Zanzibar)',
     paradigm: {
-      en: 'Relationship tuples plus rewrite rules, resolved by graph search',
-      ja: '関係タプルと書き換え規則をグラフ探索で解決する方式',
+      en: 'Stored relationships, and a graph search over them',
+      ja: '保存した関係と、それを辿るグラフ探索',
     },
     year: 2019,
     origin: 'Google (paper) / OpenFGA',
@@ -609,13 +609,13 @@ export const rebacConditionsEngine: PolicyEngine = {
     id: 'rebac-cond',
     name: 'ReBAC + Conditions',
     paradigm: {
-      en: 'Relationship tuples that may carry a condition, evaluated against the request context at check time',
-      ja: '条件付きの関係タプルを、check 時にリクエストの context で評価する方式',
+      en: 'Stored relationships, plus conditions checked against the request',
+      ja: '保存した関係に、リクエストに対して評価する condition を加えたもの',
     },
     // OpenFGA v1.4.0 (2023-12) enabled conditional relationship tuples by default.
     // SpiceDB shipped the same idea earlier, as experimental caveats in v1.14.0 (2022-11).
     year: 2023,
-    origin: 'OpenFGA v1.4 Conditions',
+    origin: 'SpiceDB caveats (2022) / OpenFGA conditions (2023)',
     tagline: {
       en: 'The same graph, with an attribute check laid on top. Relationships say who; a condition says when.',
       ja: '同じグラフの上に属性による判定を重ねる。誰かは関係が、いつかは condition が決める。',

@@ -42,12 +42,12 @@ export const UI = {
     ja: '誰が何をしてよいか。同じ4つのルールを5つの認可エンジンで',
   },
   intro: {
-    en: 'Every app has to decide who may do what. Here one small office’s four rules are handed to five authorization engines: Cedar, OPA / Rego, Casbin, Zanzibar-style ReBAC, and ReBAC with conditions. Four of them always agree. One cannot write the third rule at all, and the page shows exactly where and why. Everything runs in your browser.',
-    ja: 'どんなアプリも「誰が何をしてよいか」を決めなければならない。ここでは小さな会社の4つのルールを、Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC、条件付き ReBAC の5つの認可エンジンに渡す。4つは常に同じ答えを出す。1つは3つ目のルールをそもそも書けない。それがどこで、なぜ起きるのかをこのページで見せる。判定はすべてブラウザ内で行う。',
+    en: 'Every app has to decide who may do what. Here one small office’s four rules are handed to five authorization engines: Cedar, OPA / Rego, Casbin, Zanzibar-style ReBAC, and ReBAC with conditions. Four of them always agree. One cannot write the third rule at all. This page shows where and why.',
+    ja: 'どんなアプリも「誰が何をしてよいか」を決めなければならない。このページでは、小さな会社の4つのルールを Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC、条件付き ReBAC の5つの認可エンジンに渡す。4つは常に同じ答えを出す。残る1つは3つ目のルールを表現できない。それがどこで、なぜ起きるのかを示す。',
   },
   regoLoading: {
     en: 'Loading the OPA compiler, a WebAssembly module of about 8 MB gzipped (40 MB unpacked). Rego joins the comparison when it arrives.',
-    ja: 'OPA コンパイラ (gzip で約 8 MB、展開後 40 MB の WebAssembly) を読み込んでいる。完了すると Rego が比較に加わる。',
+    ja: 'OPA コンパイラ (gzip で約 8 MB、展開後 40 MB の WebAssembly) を読み込み中。完了すると Rego が比較に加わる。',
   },
   engineFailed: {
     en: 'An engine could not be loaded and is missing from every comparison below:',
@@ -85,8 +85,8 @@ export const UI = {
     ja: '%1 は「%2」を表現できない。%3',
   },
   clashGeneric: {
-    en: 'None of the engines declared this rule impossible to express, so the disagreement points at a projection bug.',
-    ja: 'どのエンジンもこの要件を表現不能とは申告していないため、この不一致は射影の不具合を示している。',
+    en: 'None of the engines declared this rule impossible to express, so the disagreement points at a bug in how this page wrote the rule for one of them.',
+    ja: 'どのエンジンもこの要件を表現不能とは申告していないため、この不一致は、このページがいずれかのエンジン向けに書いたルールの誤りを示している。',
   },
   verdictSummary: { en: '%1: %2', ja: '%1: %2' },
 
@@ -95,6 +95,7 @@ export const UI = {
     en: 'All %1 requests the scenario can produce, at the hours either side of each edge of business hours. A filled square is allow. Columns where the engines disagree are marked in red, and the engine in the minority is outlined. Select a square to ask that question above.',
     ja: 'シナリオで起こりうる %1 通りのリクエストを、営業時間の両端とその前後の時刻で評価した。塗りつぶしは許可を表す。判定が分かれた列は赤で示し、少数派のエンジンを枠で囲む。マスを選択すると、その問いを上に読み込む。',
   },
+  mapShow: { en: 'Show all %1 requests', ja: '%1 通りをすべて表示' },
   mapSubject: { en: 'as %1', ja: '%1 として' },
   keyAllow: { en: 'allowed', ja: '許可' },
   keyDeny: { en: 'denied', ja: '拒否' },
@@ -117,10 +118,13 @@ export const UI = {
   graphHeading: { en: 'How the ReBAC models reach their answer', ja: 'ReBAC モデルの判定過程' },
   graphLede: {
     en: 'Zanzibar treats permission as reachability: the question is whether a path of relationship tuples leads from the user to the relation. The path walked for the question above is drawn in ink. The classic model has nowhere to put the hour. With conditions, one extra tuple carries it, and it is drawn in red when it fails.',
-    ja: 'Zanzibar は権限を到達可能性として扱い、ユーザーから関係までタプルの経路が繋がるかを問う。上で選択中の問いについて実際に辿った経路を濃く描く。古典的なモデルには時刻を置く場所がない。condition 版では1本のタプルが時刻を引き受け、条件が偽のときは赤で示す。',
+    ja: 'Zanzibar は権限を到達可能性として扱い、ユーザーから関係までタプルの経路が繋がるかを問う。上で選択中の問いについて実際に辿った経路を濃く描く。古典的なモデルには時刻を置く場所がない。condition 付きのモデルでは1本のタプルが時刻の条件を持ち、条件が偽になると赤で示す。',
   },
   graphAlt: { en: 'Relationship tuples and the path walked', ja: '関係タプルのグラフと探索経路' },
-  variantClassic: { en: 'Zanzibar (2019)', ja: 'Zanzibar (2019)' },
+  variantClassic: {
+    en: 'Zanzibar-style, no conditions',
+    ja: 'Zanzibar 型 (condition なし)',
+  },
   variantConditions: {
     en: 'With conditions (OpenFGA v1.4, 2023)',
     ja: 'condition 付き (OpenFGA v1.4, 2023年)',
@@ -133,7 +137,7 @@ export const UI = {
 
   matrixHeading: { en: 'What each engine can say', ja: '各エンジンが表現できること' },
   matrixLede: {
-    en: 'Matching answers are not the whole story. This is whether each rule can be written naturally at all, which is what decides the choice in production.',
+    en: 'Whether each rule can be written naturally at all, which is what decides the choice in production.',
     ja: '判定が一致するかどうかとは別に、その要件を自然に書けるかという問題がある。実務でエンジンを選ぶときに効くのはこちらである。',
   },
   repNative: { en: 'Fits the language', ja: '自然に書ける' },
@@ -145,8 +149,8 @@ export const UI = {
     ja: '同じ要件を各エンジンの言語で',
   },
   projLede: {
-    en: 'One neutral scenario, lowered into each engine’s own representation. The shape of this code says more about each design than the decisions do.',
-    ja: '中立なシナリオを各エンジン固有の表現へ変換したもの。判定結果よりも、このコードの形のほうが各設計の性格をよく表している。',
+    en: 'The scenario above, written in each engine’s own language.',
+    ja: '上のシナリオを、各エンジン固有の言語で書いたもの。',
   },
   emptyAtStage: { en: '(empty at this stage)', ja: '(このステージでは空)' },
   lineCount: { en: '%1 lines', ja: '%1 行' },
@@ -160,7 +164,7 @@ export const UI = {
   editReset: { en: 'Reset', ja: '元に戻す' },
   editWaiting: {
     en: 'Waiting for the OPA module to load…',
-    ja: 'OPA モジュールの読み込みを待っている…',
+    ja: 'OPA モジュールを読み込み中…',
   },
   editFailed: { en: 'OPA rejected the policy:', ja: 'OPA がポリシーを受け付けなかった:' },
   editSame: {
@@ -174,10 +178,6 @@ export const UI = {
   editMore: { en: '…and %1 more', ja: '…ほか %1 件' },
 
   rulesHeading: { en: 'The four rules', ja: '4つのルール' },
-  rulesEssence: {
-    en: 'Three of them depend on facts that can be stored ahead of time: who owns what, which folder holds it, whether it is public. Office hours alone depends on when the request is made, and that exists only in the request itself. Whether an engine’s question has room for it is what the rest of this page shows.',
-    ja: '4つのうち3つは、前もって保存しておける事実で決まる。誰が何を持っているか、どのフォルダに入っているか、公開されているか。営業時間のルールだけは「いつリクエストされたか」で決まり、その情報はリクエストの中にしかない。エンジンの問いにそれを入れる場所があるかどうか。このページが見せるのはそこである。',
-  },
   casesHeading: { en: 'The same rules, in production', ja: '同じルールを本番で使っている例' },
   casesLede: {
     en: 'Each rule on this page is a small copy of a problem a real company wrote about. “Play this” runs the matching moment in chapter %1; the code, figures and sources are under each card’s details.',
@@ -192,8 +192,8 @@ export const UI = {
   },
   journeyHeading: { en: 'Follow one request', ja: '1つのリクエストを追いかける' },
   journeyLede: {
-    en: 'Pick a moment and watch one request go into every engine: what each engine is actually handed, what it concludes, and where they part. All four rules are in force here.',
-    ja: '場面を選ぶと、1つのリクエストが各エンジンに入っていく様子を再生する。各エンジンに実際に渡るもの、出す結論、そして答えが分かれる場所。ここでは4つのルールがすべて有効になっている。',
+    en: 'Pick a moment and watch one request go into every engine, and see what each one is actually handed. All four rules are in force here. The request also says whether the user signed in with MFA; no rule reads it, so it never changes an answer.',
+    ja: '場面を選ぶと、1つのリクエストが各エンジンに入り、それぞれに実際に何が渡るかを再生する。ここでは4つのルールがすべて有効になっている。リクエストには MFA でログインしたかどうかも入っているが、それを読むルールはないため答えには影響しない。',
   },
   journeyScenes: { en: 'Moments', ja: '場面' },
   journeyRequest: { en: 'The request', ja: 'リクエスト' },
@@ -232,12 +232,12 @@ export const UI = {
   },
   journeyDropped: {
     en: 'The hour (%1) never reached it. A classic Zanzibar check is check(user, relation, object), and none of the three can hold a time of day, so the business-hours rule cannot be written there at all.',
-    ja: '時刻 (%1) がそもそも届いていない。古典的な Zanzibar の check は check(user, relation, object) の3引数で、どれにも時刻を入れられないため、営業時間の要件はこのモデルでは書きようがない。',
+    ja: '時刻 (%1) がそもそも届いていない。古典的な Zanzibar の check は check(user, relation, object) の3引数で、どれにも時刻を入れられないため、営業時間の要件はこのモデルでは記述できない。',
   },
 
   footer: {
-    en: 'Cedar runs through its official WebAssembly bindings, Rego by compiling OPA itself to js/wasm, and Casbin as its TypeScript implementation. Both ReBAC models are a teaching reimplementation of the Zanzibar check algorithm, not OpenFGA itself. Nothing is sent to a server.',
-    ja: 'Cedar は公式の WebAssembly バインディング、Rego は OPA 本体を js/wasm にビルドしたもの、Casbin は TypeScript 実装で動かしている。2つの ReBAC モデルは Zanzibar の check アルゴリズムを教材用に再実装したもので、OpenFGA そのものではない。サーバーへの通信は行わない。',
+    en: 'Cedar runs through its official WebAssembly bindings, Rego by compiling OPA itself to js/wasm, and Casbin as its TypeScript implementation. Both ReBAC models are a teaching reimplementation of the Zanzibar check algorithm, not OpenFGA itself. Portraits: Open Peeps by Pablo Stanley (CC0 1.0).',
+    ja: 'Cedar は公式の WebAssembly バインディング、Rego は OPA 本体を js/wasm にビルドしたもの、Casbin は TypeScript 実装で動かしている。2つの ReBAC モデルは Zanzibar の check アルゴリズムを教材用に再実装したもので、OpenFGA そのものではない。人物イラスト: Open Peeps (Pablo Stanley, CC0 1.0)。',
   },
   source: { en: 'Source on GitHub', ja: 'GitHub のソース' },
 } satisfies Record<string, L>;
@@ -288,7 +288,7 @@ export const GUIDE = {
   toc: { en: 'Contents', ja: '目次' },
   readFromTop: {
     en: 'No background in authorization needed. Read from the top: each chapter uses only what the ones before it explained.',
-    ja: '認可の前提知識は必要ない。上から順に読めば、各章は前の章で説明したことだけを使って進む。',
+    ja: '認可の前提知識は必要ない。各章は、それより前の章で説明した内容だけを前提にしている。',
   },
 
   primerHeading: { en: 'What authorization is', ja: '認可とは何か' },
@@ -314,12 +314,12 @@ export const GUIDE = {
   },
   primerFlowAnswer: { en: 'allow or deny', ja: '許可 か 拒否' },
   primerThree: {
-    en: 'The engine answers from three things only: the rules it was given, the facts it has stored, and the question itself. Something that is in none of the three cannot change the answer. That one sentence is the whole story of this page.',
-    ja: 'エンジンが答えの材料にできるのは3つだけである。与えられたルール、保存している事実、そして問いそのもの。この3つのどれにも入っていない情報は、答えを変えられない。このページの内容は、すべてこの一文に集約される。',
+    en: 'The engine answers from three things only: the rules it was given, the facts it has stored, and the question itself. Something that is in none of the three cannot change the answer.',
+    ja: 'エンジンが答えの材料にできるのは3つだけである。与えられたルール、保存している事実、そして問いそのもの。この3つのどれにも入っていない情報は、答えを変えられない。',
   },
   primerDeny: {
-    en: 'Every engine on this page is set up to say no unless a rule says yes. Cedar and the two ReBAC models work that way by design: no permit, or no path, means no. Casbin and Rego are configured to here (Casbin’s policy effect only allows on a matching allow row; the Rego policy declares default allow := false).',
-    ja: 'このページのエンジンは、どれも「許可するルールがなければ拒否」で動く。Cedar と2つの ReBAC は設計としてそうなっている (permit がない、経路がないなら拒否)。Casbin と Rego は設定でそうしている (Casbin の policy effect は allow の行に一致したときだけ許可し、Rego のポリシーは default allow := false を宣言している)。',
+    en: 'Every engine on this page says no unless a rule says yes (default deny).',
+    ja: 'このページのエンジンは、どれも「許可するルールがなければ拒否」で動く (デフォルト拒否)。',
   },
   primerModels: {
     en: 'Three families of access control come up again and again:',
@@ -360,12 +360,12 @@ export const GUIDE = {
   legendUser: { en: 'person', ja: '人' },
   legendAction: { en: 'action or relation', ja: '操作・関係' },
   legendObject: { en: 'document or folder', ja: '文書・フォルダ' },
-  legendContext: { en: 'request context', ja: 'リクエストの状況' },
+  legendContext: { en: 'request context', ja: 'コンテキスト (リクエストの状況)' },
 
   rosterHeading: { en: 'The five engines', ja: '5つのエンジン' },
   rosterLede: {
-    en: 'Five different answers to the same job. Here are their names; the next chapter shows what each one is actually handed.',
-    ja: '同じ仕事に対する5通りの答え方。ここでは名称と出自だけを示す。各エンジンに実際に何が渡るかは次の章で見る。',
+    en: 'The five engines compared on this page.',
+    ja: 'このページで比べる5つのエンジン。',
   },
   rosterFrom: { en: 'From', ja: '出自' },
   rosterSince: { en: 'Since', ja: '登場' },
@@ -390,13 +390,17 @@ export const GUIDE = {
     en: 'Being able to write a rule is not the same as it fitting the language. Possible but forced here: %1.',
     ja: '書けることと、その言語に自然に収まることは別である。このページで「書けるが不自然」なもの: %1。',
   },
+  takeShape: {
+    en: 'Giving the same answers does not make two engines alike. Cedar limits its language on purpose, so a policy can be checked against a schema before it runs and analyzed by tools. Rego accepts any JSON and can express almost anything, so a misspelled field only shows up when a request is evaluated.',
+    ja: '答えがすべて一致しても、エンジンの性格まで同じとは限らない。Cedar は言語を意図的に絞っており、ポリシーを実行前にスキーマで検査し、ツールで解析できる。Rego は任意の JSON を受け取り、ほぼ何でも書ける。そのぶん、フィールド名の綴り誤りは評価するまで表に出ない。',
+  },
   take4: {
-    en: 'Conditions are how ReBAC closed the gap: relationships still say who, and a condition checked against the request’s context says when. OpenFGA turned conditional tuples on by default in v1.4.0 (December 2023); SpiceDB calls the same idea caveats.',
-    ja: 'ReBAC はこの制約を condition で補った。「誰か」は今まで通り関係が決め、「いつか」はリクエストの context に対して評価する condition が決める。OpenFGA は v1.4.0 (2023年12月) で条件付きタプルを既定で有効にした。SpiceDB では同じ仕組みを caveat と呼ぶ。',
+    en: 'Zanzibar answers every check from stored tuples alone, which is how Google runs it over trillions of access control lists with consistent answers. Facts that are not stored were left out by design. Conditions are how ReBAC later closed that gap: relationships still say who, and a condition checked against the request’s context says when. OpenFGA turned conditional tuples on by default in v1.4.0 (December 2023); SpiceDB calls the same idea caveats.',
+    ja: 'Zanzibar は保存したタプルだけから check に答える。Google はそのおかげで、何兆もの ACL に対して一貫した答えを返せる。保存されていない事実は、設計として外に置かれた。ReBAC はのちにこの制約を condition で補った。「誰か」は今まで通り関係が決め、「いつか」はリクエストの context に対して評価する condition が決める。OpenFGA は v1.4.0 (2023年12月) で条件付きタプルを既定で有効にした。SpiceDB では同じ仕組みを caveat と呼ぶ。',
   },
   take5: {
     en: 'When choosing: if your rules are mostly about who is related to what (sharing, folders, teams), a ReBAC engine models them directly. If they depend on the request itself (time, device, network), you need an engine whose question has room for context, or ReBAC with conditions.',
-    ja: '選ぶときの目安: ルールの大半が「誰が何とどういう関係か」(共有、フォルダ、チーム) なら、ReBAC がそのまま表せる。リクエストそのもの (時刻、端末、ネットワーク) に依存するなら、問いに context を入れられるエンジンか、condition 付きの ReBAC が要る。',
+    ja: '選ぶときの目安: ルールの大半が「誰が何とどういう関係か」(共有、フォルダ、チーム) なら、ReBAC がそのまま表せる。リクエストそのもの (時刻、端末、ネットワーク) に依存するなら、問いに context を入れられるエンジンか、condition 付きの ReBAC が必要になる。',
   },
 
   casesMore: { en: 'Details and sources', ja: '詳細と出典' },
@@ -480,8 +484,8 @@ export const GUIDE = {
     {
       term: { en: 'Relationship tuple', ja: '関係タプル (relationship tuple)' },
       def: {
-        en: 'One stored relationship. Zanzibar writes it object#relation@user, as in document:design-doc#owner@user:alice.',
-        ja: '保存された関係1つ分。Zanzibar では object#relation@user と書く。例: document:design-doc#owner@user:alice。',
+        en: 'One stored relationship. Zanzibar writes it object#relation@user; in OpenFGA notation, document:design-doc#owner@user:alice.',
+        ja: '保存された関係1つ分。Zanzibar では object#relation@user と書く。OpenFGA の表記では document:design-doc#owner@user:alice。',
       },
     },
     {
@@ -494,8 +498,8 @@ export const GUIDE = {
     {
       term: { en: 'Default deny', ja: 'デフォルト拒否 (default deny)' },
       def: {
-        en: 'When no rule allows a request, the answer is deny. Cedar works this way by design; in Rego it is something the policy declares.',
-        ja: '許可するルールが1つもなければ拒否になること。Cedar は設計としてそう動く。Rego ではポリシー側で宣言する。',
+        en: 'When no rule allows a request, the answer is deny. Cedar and the ReBAC models work this way by design. In Rego the policy declares it (default allow := false), and in Casbin the policy effect does.',
+        ja: '許可するルールが1つもなければ拒否になること。Cedar と ReBAC は設計としてそう動く。Rego ではポリシーで宣言し (default allow := false)、Casbin では policy effect で決める。',
       },
     },
     {

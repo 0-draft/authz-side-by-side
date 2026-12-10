@@ -79,8 +79,8 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R1: {
     level: 'awkward',
     note: {
-      en: 'This projection passes the resource as an opaque id, so ownership has to be expanded into one policy row per document and the table must be regenerated whenever a document is added. Casbin can avoid that in ABAC mode by passing the resource as an object and matching r.sub == r.obj.owner, at the cost of the policy table no longer being the whole policy.',
-      ja: 'この射影は resource を不透明な ID として渡すため、所有関係を document 1件ごとのポリシー行へ展開する必要があり、document が追加されるたびに表の再生成を要する。Casbin は ABAC モードで resource をオブジェクトとして渡し r.sub == r.obj.owner と記述すればこれを回避できるが、その場合はポリシー表がポリシーの全体ではなくなる。',
+      en: 'This page passes the resource as an opaque id, so ownership has to be expanded into one policy row per document and the table must be regenerated whenever a document is added. Casbin can avoid that in ABAC mode by passing the resource as an object and matching r.sub == r.obj.owner, at the cost of the policy table no longer being the whole policy.',
+      ja: 'このページでは resource を不透明な ID として渡すため、所有関係を document 1件ごとのポリシー行へ展開する必要があり、document が追加されるたびに表の再生成を要する。Casbin は ABAC モードで resource をオブジェクトとして渡し r.sub == r.obj.owner と記述すればこれを回避できるが、その場合はポリシー表がポリシーの全体ではなくなる。',
     },
   },
   R2: {
@@ -93,8 +93,8 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R3: {
     level: 'awkward',
     note: {
-      en: 'In this projection the hour is appended to the request tuple and tested inside the matcher, so the per-action branch lands in the same expression and readability degrades quickly. Casbin can instead move the condition into the policy row with eval() and leave the matcher fixed, which is the better shape once the conditions outnumber the rules.',
-      ja: 'この射影では hour を request タプルに追加し matcher 式の中で判定するため、action ごとの分岐も同じ式に入り可読性が急速に低下する。Casbin には条件をポリシー行側へ移して matcher を固定できる eval() もあり、条件の数がルールの数を上回る段階ではそちらのほうが適している。',
+      en: 'Here the hour is appended to the request tuple and tested inside the matcher, so the per-action branch lands in the same expression and readability degrades quickly. Casbin can instead move the condition into the policy row with eval() and leave the matcher fixed, which is the better shape once the conditions outnumber the rules.',
+      ja: 'ここでは hour を request タプルに追加し matcher 式の中で判定するため、action ごとの分岐も同じ式に入り可読性が急速に低下する。Casbin には条件をポリシー行側へ移して matcher を固定できる eval() もあり、条件の数がルールの数を上回る段階ではそちらのほうが適している。',
     },
   },
   R4: {
@@ -135,8 +135,8 @@ export const casbinEngine: PolicyEngine = {
     id: 'casbin',
     name: 'Casbin',
     paradigm: {
-      en: 'A model file plus a policy table, evaluated by a matcher expression',
-      ja: 'モデル定義とポリシー表を matcher 式で評価する方式',
+      en: 'A config file that picks the model, plus a table of rules',
+      ja: 'モデルを選ぶ設定ファイルと、ルールの表',
     },
     year: 2017,
     origin: 'Yang Luo / Apache Casbin (incubating since 2026)',

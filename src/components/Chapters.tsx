@@ -244,6 +244,7 @@ export function Takeaways({ lang, facts }: { lang: Lang; facts: TakeawayFacts })
           {fill(t(GUIDE.take3), list(facts.awkward))}
         </li>
       )}
+      <li>{t(GUIDE.takeShape)}</li>
       <li>{t(GUIDE.take4)}</li>
       <li>{t(GUIDE.take5)}</li>
     </ol>

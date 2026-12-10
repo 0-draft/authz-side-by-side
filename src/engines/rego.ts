@@ -18,7 +18,7 @@ const COMMENTS: Record<string, L> = {
   },
   R4: {
     en: '# anyone can view a public document',
-    ja: '# public な document は誰でも閲覧できる',
+    ja: '# 公開文書は誰でも閲覧できる',
   },
 };
 
@@ -76,7 +76,7 @@ const SUPPORT: Record<string, RequirementSupport> = {
     level: 'native',
     note: {
       en: 'Look up the folder and scan its admins. The traversal is written by hand, so deeper hierarchies mean writing recursion yourself.',
-      ja: 'folder を引いて admins を走査する。traversal を自分で記述するため、階層が深くなる場合は再帰を自作することになる。',
+      ja: 'folder を引いて admins を走査する。関係の探索を自分で記述するため、階層が深くなる場合は再帰を自作することになる。',
     },
   },
   R3: {
@@ -89,8 +89,8 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R4: {
     level: 'native',
     note: {
-      en: 'A resource attribute lookup. Nothing about this is special in Rego.',
-      ja: 'リソース属性の参照であり、Rego にとって特別な処理ではない。',
+      en: 'A resource attribute lookup.',
+      ja: 'リソース属性の参照である。',
     },
   },
 };
@@ -119,14 +119,14 @@ export const regoEngine: PolicyEngine = {
     id: 'rego',
     name: 'OPA / Rego',
     paradigm: {
-      en: 'Declarative logic programming, in the Datalog lineage',
-      ja: '宣言型ロジックプログラミング (Datalog 系)',
+      en: 'A general-purpose policy language over any JSON',
+      ja: '任意の JSON を扱う汎用のポリシー言語',
     },
     year: 2016,
     origin: 'Styra / CNCF',
     tagline: {
-      en: 'The centre of the policy-as-code movement. The most expressive engine here, and the one that asks the most of the person writing it.',
-      ja: 'policy as code の潮流の中心。ここで扱うエンジンの中で最も表現力が高く、そのぶん書き手に委ねられる範囲も広い。',
+      en: 'The most expressive engine here, and the one that leaves the most to the person writing it.',
+      ja: 'ここで扱うエンジンの中で最も表現力が高く、そのぶん書き手に委ねる部分も多い。',
     },
   },
 

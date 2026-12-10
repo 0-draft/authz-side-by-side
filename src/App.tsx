@@ -378,6 +378,12 @@ export default function App() {
       {text}
     </h2>
   );
+  // The lab's parts are numbered under its chapter, so "06.2" can be pointed at.
+  const labPart = (n: number) => (
+    <span className="ch-n" aria-hidden="true">
+      {String(chapterNo('lab-h')).padStart(2, '0')}.{n}
+    </span>
+  );
   const nextStep = STEPS.find((s) => s.id === stepId + 1);
 
   const explain = (variant: Variant) => explainRebac(SCENARIO, requirements, req, variant);
@@ -487,7 +493,6 @@ export default function App() {
             </li>
           ))}
         </ol>
-        <p className="rules-essence">{t(UI.rulesEssence)}</p>
       </section>
 
       <section className="chapter" aria-labelledby="roster-h">
@@ -608,6 +613,7 @@ export default function App() {
 
           <section className="block" id="ask" aria-labelledby="ask-h">
             <h2 id="ask-h" tabIndex={-1}>
+              {labPart(1)}
               {t(UI.askHeading)}
             </h2>
             <p className="question">
@@ -679,7 +685,10 @@ export default function App() {
           </section>
 
           <section className="block" aria-labelledby="map-h">
-            <h2 id="map-h">{t(UI.mapHeading)}</h2>
+            <h2 id="map-h">
+              {labPart(2)}
+              {t(UI.mapHeading)}
+            </h2>
             <p className="lede">{fill(t(UI.mapLede), MAP_REQUESTS.length)}</p>
             <p className="tally" data-tally={tally} aria-live="polite">
               {tally === 'evaluating' ? (
@@ -699,26 +708,32 @@ export default function App() {
                 </>
               )}
             </p>
-            <MapKey lang={lang} />
-            <RequestMap
-              lang={lang}
-              engines={compared.map((e) => e.meta)}
-              requests={MAP_REQUESTS}
-              outcome={outcome}
-              selected={selectedIndex}
-              onSelect={(i) => {
-                setReq(MAP_REQUESTS[i]);
-                // The answer is drawn above, so take focus there too. Scrolling alone left
-                // keyboard and screen-reader users inside the grid, away from what changed.
-                const askHeading = document.getElementById('ask-h');
-                askHeading?.focus({ preventScroll: true });
-                document.getElementById('ask')?.scrollIntoView({ block: 'start' });
-              }}
-            />
+            <details className="map-more">
+              <summary>{fill(t(UI.mapShow), MAP_REQUESTS.length)}</summary>
+              <MapKey lang={lang} />
+              <RequestMap
+                lang={lang}
+                engines={compared.map((e) => e.meta)}
+                requests={MAP_REQUESTS}
+                outcome={outcome}
+                selected={selectedIndex}
+                onSelect={(i) => {
+                  setReq(MAP_REQUESTS[i]);
+                  // The answer is drawn above, so take focus there too. Scrolling alone left
+                  // keyboard and screen-reader users inside the grid, away from what changed.
+                  const askHeading = document.getElementById('ask-h');
+                  askHeading?.focus({ preventScroll: true });
+                  document.getElementById('ask')?.scrollIntoView({ block: 'start' });
+                }}
+              />
+            </details>
           </section>
 
           <section className="block" aria-labelledby="graph-h">
-            <h2 id="graph-h">{t(UI.graphHeading)}</h2>
+            <h2 id="graph-h">
+              {labPart(3)}
+              {t(UI.graphHeading)}
+            </h2>
             <p className="lede">{t(UI.graphLede)}</p>
             <div className="graphs">
               {(['classic', 'conditions'] as const).map((variant) => {
@@ -758,7 +773,10 @@ export default function App() {
           </section>
 
           <section className="block" aria-labelledby="matrix-h">
-            <h2 id="matrix-h">{t(UI.matrixHeading)}</h2>
+            <h2 id="matrix-h">
+              {labPart(4)}
+              {t(UI.matrixHeading)}
+            </h2>
             <p className="lede">{t(UI.matrixLede)}</p>
             <div className="scroll-x" tabIndex={0} role="region" aria-labelledby="matrix-h">
               <table className="express">
@@ -797,7 +815,10 @@ export default function App() {
           </section>
 
           <section className="block" aria-labelledby="proj-h">
-            <h2 id="proj-h">{t(UI.projHeading)}</h2>
+            <h2 id="proj-h">
+              {labPart(5)}
+              {t(UI.projHeading)}
+            </h2>
             <p className="lede">{t(UI.projLede)}</p>
             <SourceTabs lang={lang} items={projections} />
           </section>

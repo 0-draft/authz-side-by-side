@@ -50,7 +50,7 @@ export const CASES: Case[] = [
       '}',
     ].join('\n'),
     how: {
-      en: 'Permissions are stored as relationship tuples, and a check is a graph search. The tuple_to_userset rule is this page’s folder-admin rule exactly: follow the document’s parent and ask the same question of the folder.',
+      en: 'Permissions are stored as relationship tuples, and a check is a graph search. The tuple_to_userset rule is this page’s folder-admin rule: follow the document’s parent and ask the same question of the folder.',
       ja: '権限は関係タプルとして保存し、check はグラフ探索になる。tuple_to_userset の規則がこのページの「フォルダ管理者」のルールそのもので、document の parent を辿ってフォルダに同じ問いを投げる。',
     },
     fact: {
@@ -246,8 +246,8 @@ export const CASES: Case[] = [
       '}',
     ].join('\n'),
     how: {
-      en: 'Because input is arbitrary JSON, the same language judges an API call, a Kafka topic or a Kubernetes manifest. That breadth is why the Rego projection here reads like a general program.',
-      ja: 'input が任意の JSON なので、同じ言語で API 呼び出しも Kafka のトピックも Kubernetes のマニフェストも判定できる。このページの Rego の射影が汎用プログラムのように見えるのはこの広さゆえ。',
+      en: 'Because input is arbitrary JSON, the same language judges an API call, a Kafka topic or a Kubernetes manifest. That is why the Rego policy on this page reads like a general program.',
+      ja: 'input が任意の JSON なので、同じ言語で API 呼び出しも Kafka のトピックも Kubernetes のマニフェストも判定できる。このページの Rego ポリシーが汎用プログラムのように見えるのは、この汎用性のためである。',
     },
     fact: {
       en: 'OPA’s self-reported adopters include Goldman Sachs and Capital One for Kubernetes admission, and Netflix for access control across microservices.',
