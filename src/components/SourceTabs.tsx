@@ -1,3 +1,4 @@
+import { withCode } from './icons';
 import { useRef, useState } from 'react';
 import type { EngineMeta, Projection, SourceView } from '../core/engine';
 import { UI, fill, type Lang } from '../i18n';
@@ -110,7 +111,7 @@ export function SourceTabs({ lang, items }: Props) {
             const body = (
               <>
                 <Code src={src} empty={t(UI.emptyAtStage)} />
-                {src.note && <p className="src-note">{t(src.note)}</p>}
+                {src.note && <p className="src-note">{withCode(t(src.note))}</p>}
               </>
             );
             return (

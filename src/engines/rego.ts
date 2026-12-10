@@ -107,7 +107,8 @@ export function regoWire(req: AccessRequest): WireCall {
   return {
     payload,
     code: [
-      `input := {"subject": ${j(req.subject)}, "action": ${j(req.action)},`,
+      `input := {"subject": ${j(req.subject)},`,
+      `          "action": ${j(req.action)},`,
       `          "resource": ${j(req.resource)},`,
       `          "context": {"hour": ${req.context.hour}, "mfa": ${req.context.mfa}}}`,
     ].join('\n'),
@@ -139,8 +140,8 @@ export const regoEngine: PolicyEngine = {
           lang: 'rego',
           code: buildPolicy(requirements, lang),
           note: {
-            en: 'Every requirement costs a few more lines. The ceiling is high, which also means anything at all can be written here.',
-            ja: 'いずれの要件も数行の追加で表現できる。表現力の上限が高い反面、何でも記述できてしまう。',
+            en: 'Each rule is a few more lines. Nothing in the language stops you from writing something else entirely.',
+            ja: 'どのルールも数行の追加で書ける。言語の側には、まったく別のことを書いてしまうのを止める仕組みがない。',
           },
         },
         {

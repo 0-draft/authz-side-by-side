@@ -60,6 +60,7 @@ export const UI = {
   stageAgree: { en: 'all agree', ja: '全一致' },
   stageAgreePartial: { en: 'agree so far', ja: '読み込み済みは一致' },
   stageSplit: { en: '%1 split', ja: '%1 件で分岐' },
+  stageUnseen: { en: 'not opened yet', ja: 'まだ開いていない' },
   stageSplitShort: { en: '%1 split', ja: '%1件分岐' },
   stagePending: { en: 'evaluating', ja: '評価中' },
 
@@ -94,7 +95,7 @@ export const UI = {
   mapHeading: { en: 'Every request at this stage', ja: 'このステージの全リクエスト' },
   mapLede: {
     en: 'All %1 requests the scenario can produce: %2 people × %3 actions × %4 documents × %5 hours, the hours either side of each edge of business hours. A filled square is allow. Columns where the engines disagree are marked in red, and the engine in the minority is outlined. Select a square to ask that question above.',
-    ja: 'シナリオで起こりうる %1 通りのリクエスト (人 %2 × 操作 %3 × 文書 %4 × 時刻 %5) を評価した。時刻は営業時間の両端とその前後である。塗りつぶしは許可を表す。判定が分かれた列は赤で示し、少数派のエンジンを枠で囲む。マスを選択すると、その問いを上に読み込む。',
+    ja: 'シナリオで起こりうる %1 通りのリクエスト (人 %2 × 操作 %3 × 文書 %4 × 時刻 %5) を評価した。時刻は営業時間の両端とその前後である。塗りつぶしは許可を表す。判定が分かれた列は赤で示し、少数派のエンジンを枠で囲む。マスを選ぶと、その問いが上のチャートに入る。',
   },
   mapShow: { en: 'Show all %1 requests', ja: '%1 通りをすべて表示' },
   mapSubject: { en: 'as %1', ja: '%1 として' },
@@ -118,8 +119,12 @@ export const UI = {
 
   graphHeading: { en: 'How the ReBAC models reach their answer', ja: 'ReBAC モデルの判定過程' },
   graphLede: {
-    en: 'Zanzibar treats permission as reachability: the question is whether a path of relationship tuples leads from the user to the relation. The path walked for the question above is drawn in ink. The classic model has nowhere to put the hour. With conditions, one extra tuple carries it, and it is drawn in red when it fails. Until the office-hours rule is added (stage 3), the two graphs are the same.',
-    ja: 'Zanzibar は権限を到達可能性として扱い、ユーザーから関係までタプルの経路が繋がるかを問う。上で選択中の問いについて実際に辿った経路を濃く描く。古典的なモデルには時刻を置く場所がない。condition 付きのモデルでは1本のタプルが時刻の条件を持ち、条件が偽になると赤で示す。営業時間のルールを足す (ステージ3) までは、2つのグラフは同じである。',
+    en: 'Zanzibar treats permission as reachability: the question is whether a path of relationship tuples leads from the user to the relation. The path walked for the question above is drawn in ink. The classic model has nowhere to put the hour. With conditions, one extra tuple carries it, and it is drawn in red when it fails. Until the office-hours rule is added (stage 3), the two graphs are the same. In the graph, user:* means every user, and within_hours is a relation that holds only during business hours.',
+    ja: 'Zanzibar は権限を到達可能性として扱い、ユーザーから関係までタプルの経路が繋がるかを問う。上で選択中の問いについて実際に辿った経路を濃く描く。古典的なモデルには時刻を置く場所がない。condition 付きのモデルでは1本のタプルが時刻の条件を持ち、条件が偽になると赤で示す。営業時間のルールを足す (ステージ3) までは、2つのグラフは同じである。グラフ中の user:* は全ユーザーを、within_hours は営業時間内だけ成立する関係を表す。',
+  },
+  scrollHint: {
+    en: 'Scroll sideways to see the whole graph →',
+    ja: '横にスクロールするとグラフ全体が見える →',
   },
   graphAlt: { en: 'Relationship tuples and the path walked', ja: '関係タプルのグラフと探索経路' },
   variantClassic: {
@@ -150,16 +155,16 @@ export const UI = {
     ja: '同じ要件を各エンジンの言語で',
   },
   projLede: {
-    en: 'The scenario above, written in each engine’s own language.',
-    ja: '上のシナリオを、各エンジン固有の言語で書いたもの。',
+    en: 'The rules in force at this stage, as each engine needs them written.',
+    ja: 'このステージで有効なルールを、各エンジンが必要とする形で書いたもの。',
   },
   emptyAtStage: { en: '(empty at this stage)', ja: '(このステージでは空)' },
   lineCount: { en: '%1 lines', ja: '%1 行' },
 
   editHeading: { en: 'Edit the Rego policy', ja: 'Rego ポリシーを編集する' },
   editLede: {
-    en: 'This is the Rego policy for the stage selected above, compiled by OPA in your browser. Change it and every request is evaluated again and compared with the original. For example, at stage 3 or 4 change the 18 in the office-hours check to 20, and see which requests change.',
-    ja: '上で選んだステージの Rego ポリシーを、OPA がブラウザ内でコンパイルする。書き換えると全リクエストを評価し直し、元のポリシーとの判定差を示す。たとえばステージ3か4で営業時間の判定にある 18 を 20 に変えると、どのリクエストの判定が変わるかが分かる。',
+    en: 'This is the Rego policy for the stage selected above, compiled by OPA in your browser. Change it and every request is evaluated again and compared with the original. For example, at stage 3 or 4 change both 18s (one in each edit rule) to 20, and see which requests change. Change only one, and only the requests that rule covers move.',
+    ja: '上で選んだステージの Rego ポリシーを、OPA がブラウザ内でコンパイルする。書き換えると全リクエストを評価し直し、元のポリシーとの判定差を示す。たとえばステージ3か4で、2つの edit ルールにある 18 を両方とも 20 に変えると、どのリクエストの判定が変わるかが分かる。片方だけ変えると、そのルールが扱うリクエストだけが変わる。',
   },
   editLabel: { en: 'policy.rego', ja: 'policy.rego' },
   editReset: { en: 'Reset', ja: '元に戻す' },
@@ -180,8 +185,8 @@ export const UI = {
 
   rulesHeading: { en: 'The four rules', ja: '4つのルール' },
   rulesLede: {
-    en: 'Owner and Folder admin follow stored relationships, the ReBAC kind of rule. Office hours reads the request and Public reads a flag on the document, the ABAC kind. Anything these rules do not allow is denied: alice cannot even view her own design-doc, because it is not public and no rule lets an owner view.',
-    ja: '所有者とフォルダ管理者は保存された関係を辿るルールで、ReBAC の系統にあたる。営業時間はリクエストを、公開は文書のフラグを読むルールで、ABAC の系統にあたる。これらのルールが許可しないものはすべて拒否される。alice は自分の design-doc を閲覧することさえできない。公開されておらず、所有者に閲覧を許すルールもないからである。',
+    en: 'Owner and Folder admin follow stored relationships, the ReBAC kind of rule. Office hours reads the request and Public reads a flag on the document, the ABAC kind. Anything these rules do not allow is denied: no rule mentions delete, so every delete is refused, and alice cannot even view her own design-doc, because it is not public and no rule lets an owner view.',
+    ja: '所有者とフォルダ管理者は保存された関係を辿るルールで、ReBAC の系統にあたる。営業時間はリクエストを、公開は文書のフラグを読むルールで、ABAC の系統にあたる。これらのルールが許可しないものはすべて拒否される。delete に触れるルールはないので削除はすべて拒否され、alice は自分の design-doc を閲覧することさえできない。公開されておらず、所有者に閲覧を許すルールもないからである。',
   },
   casesHeading: { en: 'The same rules, in production', ja: '同じルールを本番で使っている例' },
   casesLede: {
@@ -321,7 +326,7 @@ export const GUIDE = {
     en: 'the stored facts (who owns what)',
     ja: '保存された事実 (誰が何の所有者か)',
   },
-  primerFlowAnswer: { en: 'allow or deny', ja: '許可 か 拒否' },
+  primerFlowAnswer: { en: 'allow or deny', ja: '許可 / 拒否' },
   primerPep: {
     en: 'Your app is the policy enforcement point (PEP): it asks before every action and refuses when told no. The engine is the policy decision point (PDP): it only decides. The asking has to happen on the server, on every request. Hiding a button in the UI stops no one who sends the request directly.',
     ja: 'アプリは PEP (policy enforcement point) で、操作のたびに問い合わせ、拒否と言われたら実行しない。エンジンは PDP (policy decision point) で、判定だけを行う。問い合わせはサーバー側で、リクエストごとに行う。UI のボタンを隠しても、リクエストを直接送る相手は止められない。',
@@ -353,8 +358,8 @@ export const GUIDE = {
 
   worldHeading: { en: 'The setting: a small office', ja: '舞台: 小さな会社' },
   worldLede: {
-    en: 'People: %1. Folders: %2. Documents: %3. These are the stored facts every engine is given, one per line. A ReBAC engine stores each line as a relationship tuple, such as document:design-doc#owner@user:alice.',
-    ja: '人 %1 人、フォルダ %2 つ、文書 %3 つ。各エンジンに与える「保存された事実」を1行に1つずつ並べる。ReBAC のエンジンは各行を関係タプルとして保存する。例: document:design-doc#owner@user:alice。',
+    en: 'People: %1. Folders: %2. Documents: %3. These are the stored facts every engine is given, one per line. A ReBAC engine stores each line as a relationship tuple: user:alice, owner, document:design-doc.',
+    ja: '登場するのは %1 人、フォルダ %2 つ、文書 %3 つ。各エンジンに与える「保存された事実」を1行に1つずつ並べる。ReBAC のエンジンは各行を関係タプルとして保存する。例: user:alice, owner, document:design-doc。',
   },
   factOwner: { en: '%1 is the owner of %2', ja: '%1 は %2 の所有者' },
   factAdmin: { en: '%1 is an admin of %2', ja: '%1 は %2 の管理者' },
@@ -377,8 +382,8 @@ export const GUIDE = {
 
   rosterHeading: { en: 'The five engines', ja: '5つのエンジン' },
   rosterLede: {
-    en: 'The five engines compared on this page.',
-    ja: 'このページで比べる5つのエンジン。',
+    en: 'Where each one comes from, and the shape its rules take.',
+    ja: '各エンジンの出どころと、ルールの書き方。',
   },
   rosterFrom: { en: 'From', ja: '出自' },
   rosterHow: { en: 'How rules are written', ja: 'ルールの書き方' },
@@ -500,8 +505,8 @@ export const GUIDE = {
     {
       term: { en: 'Relationship tuple', ja: '関係タプル (relationship tuple)' },
       def: {
-        en: 'One stored relationship. Zanzibar writes it object#relation@user; in OpenFGA notation, document:design-doc#owner@user:alice.',
-        ja: '保存された関係1つ分。Zanzibar では object#relation@user と書く。OpenFGA の表記では document:design-doc#owner@user:alice。',
+        en: 'One stored relationship: a user, a relation and an object, as in user:alice, owner, document:design-doc. The Zanzibar paper writes the same thing as document:design-doc#owner@user:alice.',
+        ja: '保存された関係1つ分。ユーザー・関係・対象の3つからなる。例: user:alice, owner, document:design-doc。Zanzibar の論文では同じものを document:design-doc#owner@user:alice と書く。',
       },
     },
     {

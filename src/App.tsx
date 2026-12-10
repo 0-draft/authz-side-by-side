@@ -1,3 +1,4 @@
+import { withCode } from './components/icons';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ACTIONS, DEFAULT_SCENARIO, REQUIREMENTS, STEPS, enumerateRequests } from './core/scenario';
 import type { AccessRequest, Decision } from './core/scenario';
@@ -118,6 +119,13 @@ async function decideAll(ev: Evaluator): Promise<Decision[]> {
 export default function App() {
   const [lang, setLang] = useState<Lang>(readStoredLang);
   const [stepId, setStepId] = useState(1);
+  // The furthest stage opened so far. Later stages keep their result hidden, so the lab
+  // can ask the reader to guess before the stage bar gives the answer away.
+  const [reached, setReached] = useState(1);
+  const goStage = (id: number) => {
+    setStepId(id);
+    setReached((r) => Math.max(r, id));
+  };
   const [regoReady, setRegoReady] = useState(false);
   const [rows, setRows] = useState<Record<string, Decision[]>>({});
   const [failures, setFailures] = useState<Record<string, string>>({});
@@ -514,9 +522,11 @@ export default function App() {
                 compared.length,
                 ALL_ENGINES.length,
               );
-              const split = sum.state === 'disagree';
-              const status =
-                sum.state === 'evaluating'
+              const hidden = s.id > reached;
+              const split = !hidden && sum.state === 'disagree';
+              const status = hidden
+                ? t(UI.stageUnseen)
+                : sum.state === 'evaluating'
                   ? t(UI.stagePending)
                   : sum.state === 'agree-partial'
                     ? t(UI.stageAgreePartial)
@@ -535,17 +545,19 @@ export default function App() {
                   <button
                     type="button"
                     aria-current={s.id === stepId ? 'step' : undefined}
-                    onClick={() => setStepId(s.id)}
+                    onClick={() => goStage(s.id)}
                   >
                     <span className="sb-n">{s.id}</span>
                     <span className="sb-body">
                       <span className="sb-title">{t(s.title)}</span>
                       <span className="sb-count" data-split={split} aria-hidden="true">
-                        {sum.state === 'evaluating'
-                          ? '…'
-                          : split
-                            ? fill(t(UI.stageSplitShort), sum.clashes ?? 0)
-                            : t(UI.stageAgree)}
+                        {hidden
+                          ? '?'
+                          : sum.state === 'evaluating'
+                            ? '…'
+                            : split
+                              ? fill(t(UI.stageSplitShort), sum.clashes ?? 0)
+                              : t(UI.stageAgree)}
                       </span>
                       <span className="sb-status" data-split={split}>
                         {status}
@@ -584,7 +596,7 @@ export default function App() {
                 type="button"
                 className="next-rule"
                 onClick={() => {
-                  setStepId(nextStep.id);
+                  goStage(nextStep.id);
                   // On the last stage this button is replaced by a line of text, which
                   // would drop focus to the body. Keep it in the rule panel instead.
                   if (nextStep.id === lastStep) {
@@ -772,6 +784,7 @@ export default function App() {
                         }}
                       />
                     </div>
+                    <p className="scroll-hint">{t(UI.scrollHint)}</p>
                     <details className="trace">
                       <summary>{t(UI.traceLabel)}</summary>
                       <pre tabIndex={0}>{x.trace.join('\n')}</pre>
@@ -815,7 +828,9 @@ export default function App() {
                             </span>
                             {/* Only a forced or impossible rule needs its reason on the page;
                               "fits the language" speaks for itself. */}
-                            {s.level !== 'native' && <span className="rep-note">{t(s.note)}</span>}
+                            {s.level !== 'native' && (
+                              <span className="rep-note">{withCode(t(s.note))}</span>
+                            )}
                           </td>
                         );
                       })}

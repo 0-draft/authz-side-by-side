@@ -35,7 +35,7 @@ export const CASES: Case[] = [
     },
     problem: {
       en: 'Drive, Calendar, Photos, YouTube, Maps and Cloud all need sharing that behaves the same way, checked in milliseconds, and never showing a file to someone who was just removed.',
-      ja: 'Drive、Calendar、Photos、YouTube、Maps、Cloud のすべてで同じ振る舞いの共有を、数ミリ秒で、しかも「直前に外された人」に見せることなく判定したい。',
+      ja: 'Drive、Calendar、Photos、YouTube、Maps、Cloud の共有を同じ仕組みで、数ミリ秒で判定したい。共有から外されたばかりの人に見せてはいけない。',
     },
     snippet: [
       '// user 10 owns readme',
@@ -312,7 +312,7 @@ export const CASES: Case[] = [
     },
     how: {
       en: 'Every engine on this page answers Carol’s delete request with deny, because nothing grants it. An authorization layer is what makes “nothing says yes” the default answer.',
-      ja: 'このページのエンジンは、Carol の削除要求にすべて deny を返す。許可する規則が何もないからである。「誰も許可していなければ拒否」を既定にするのが認可レイヤーの役目である。',
+      ja: 'このページのエンジンは、Carol の削除要求にすべて拒否を返す。許可する規則が何もないからである。「誰も許可していなければ拒否」を既定にするのが認可レイヤーの役目である。',
     },
     fact: {
       en: 'The SEC settled with the company in June 2021 for a $487,616 penalty. Broken access control has been #1 in the OWASP Top 10 since the 2021 edition, and still is in 2025.',

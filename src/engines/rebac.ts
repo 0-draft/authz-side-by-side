@@ -439,8 +439,8 @@ const CONDITIONS_SUPPORT: Record<string, RequirementSupport> = {
     // That cost is what keeps this from being rated native beside Cedar and Rego.
     level: 'awkward',
     note: {
-      en: 'Conditions are built in, and check() takes the request context as a fourth argument. But a condition can only be attached to a tuple, and the office-hours rule is about the request rather than any relationship. So in this page’s model each document gets a placeholder wildcard tuple that exists only to carry business_hours, joined to the grant with `and`, and the tuple set grows with the documents. OpenFGA enabled conditions by default in v1.4 (2023); SpiceDB had already shipped them as experimental caveats in v1.14 (2022).',
-      ja: 'condition は言語に組み込まれており、check() はリクエストの context を第4引数として受け取る。ただし condition はタプルにしか付けられず、営業時間のルールはどの関係でもなくリクエストについての要件である。そのためこのページのモデルでは、document ごとに business_hours を運ぶためだけの wildcard タプルを置き、`and` で付与と結ぶことになり、タプルは document の数だけ増える。OpenFGA は v1.4 (2023年) で condition を既定で有効にした。SpiceDB はそれより早く v1.14 (2022年) で同じ仕組みを実験的な caveat として出している。',
+      en: 'Conditions are built in, and check() takes the request context as a fourth argument. But a condition can only be attached to a tuple, and the office-hours rule is about the request rather than any relationship. So in this page’s model each document gets one extra tuple, “every user is within_hours of this document”, whose only job is to carry business_hours. The grant is joined to it with `and`, and these extra tuples grow with the documents.',
+      ja: 'condition は言語に組み込まれており、check() はリクエストの context を第4引数として受け取る。ただし condition はタプルにしか付けられず、営業時間のルールはどの関係でもなくリクエストについての要件である。そのためこのページのモデルでは、document ごとに「全ユーザーがこの文書の within_hours である」というタプルを1本ずつ足し、business_hours を運ばせている。付与とは `and` で結び、この追加タプルは document の数だけ増える。',
     },
   },
 };
@@ -555,10 +555,15 @@ function projectRebac(
                 en: 'The classic model defines relations and nothing else, with no place for a condition. Present-day OpenFGA can attach one with a condition block — the next engine does that — so what is demonstrated here is the original gap, not a limitation of the product today.',
                 ja: '古典的なモデルは関係の定義のみで構成され、条件を書く場所が無い。現在の OpenFGA は condition ブロックで条件を付与でき、次のエンジンがそれを行う。ここで示しているのは当時の欠落であって現行製品の制約ではない。',
               }
-            : {
-                en: 'The grant is unchanged from the classic model. within_hours is the only addition: a relation every user holds, but only while business_hours is true, intersected with the grant by `and`.',
-                ja: '付与の部分は古典的なモデルと同一である。追加したのは within_hours だけで、全ユーザーが持つが business_hours が真の間しか成立しない関係を、`and` で付与と交差させている。',
-              },
+            : !requirements.includes('R3')
+              ? {
+                  en: 'The same model as the classic one. Conditions come in with the office-hours rule at stage 3.',
+                  ja: '古典的なモデルと同じである。condition は営業時間のルール (ステージ3) で初めて使う。',
+                }
+              : {
+                  en: 'The grant is unchanged from the classic model. within_hours is the only addition: a relation every user holds, but only while business_hours is true, intersected with the grant by `and`.',
+                  ja: '付与の部分は古典的なモデルと同一である。追加したのは within_hours だけで、全ユーザーが持つが business_hours が真の間しか成立しない関係を、`and` で付与と交差させている。',
+                },
       },
       {
         label: 'tuples',
@@ -584,8 +589,8 @@ export const rebacEngine: PolicyEngine = {
     id: 'rebac',
     name: 'ReBAC (Zanzibar)',
     paradigm: {
-      en: 'Stored relationships, and a graph search over them. It is asked about a relation: “may edit” becomes “is an editor”',
-      ja: '保存した関係と、それを辿るグラフ探索。問いは relation で表す (「編集できるか」は「editor か」になる)',
+      en: 'Stored relationships, and a graph search over them. It is asked about a relation: “may edit” becomes “is an editor”, “may delete” becomes “is a deleter”',
+      ja: '保存した関係と、それを辿るグラフ探索。問いは relation で表す (「編集できるか」は「editor か」、「削除できるか」は「deleter か」になる)',
     },
     origin: 'Google',
     tagline: {
@@ -615,8 +620,8 @@ export const rebacConditionsEngine: PolicyEngine = {
     // SpiceDB shipped the same idea earlier, as experimental caveats in v1.14.0 (2022-11).
     origin: 'SpiceDB / OpenFGA',
     tagline: {
-      en: 'The same graph, with an attribute check laid on top. Relationships say who; a condition says when.',
-      ja: '同じグラフの上に属性による判定を重ねる。誰かは関係が、いつかは condition が決める。',
+      en: 'The same graph, with a check on the request laid on top.',
+      ja: '同じグラフの上に、リクエストに対する判定を重ねる。',
     },
   },
 

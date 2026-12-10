@@ -93,8 +93,8 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R3: {
     level: 'awkward',
     note: {
-      en: 'Here the hour is appended to the request tuple and tested inside the matcher, so the per-action branch lands in the same expression and readability degrades quickly. Casbin can instead move the condition into the policy row with eval() and leave the matcher fixed, which is the better shape once the conditions outnumber the rules.',
-      ja: 'ここでは hour を request タプルに追加し matcher 式の中で判定するため、action ごとの分岐も同じ式に入り可読性が急速に低下する。Casbin には条件をポリシー行側へ移して matcher を固定できる eval() もあり、条件の数がルールの数を上回る段階ではそちらのほうが適している。',
+      en: 'Here the hour is added to what the app sends and tested inside the matcher, so the matcher now also has to say which actions the hours apply to, all in one expression. Casbin can instead write a condition into each policy row and keep the matcher fixed, which reads better once there are more conditions than rules.',
+      ja: 'ここではアプリが送る値に hour を加え、matcher 式の中で判定している。そのため、営業時間をどの action に適用するかまで同じ1つの式に書くことになる。Casbin は条件を各ポリシー行に書いて matcher を固定することもでき、条件の数がルールの数を上回るならそのほうが読みやすい。',
     },
   },
   R4: {
@@ -107,13 +107,13 @@ const SUPPORT: Record<string, RequirementSupport> = {
 };
 
 const MODEL_NOTE: L = {
-  en: 'Written this way, conditions accumulate in one matcher line as requirements grow. This is where that style gives out.',
-  ja: 'この書き方では、要件が増えるほど matcher の1行に条件が積み上がる。この方式の可読性はここで限界に達する。',
+  en: 'Written this way, every new condition goes into the same matcher line.',
+  ja: 'この書き方では、条件が増えるたびに同じ matcher の1行に書き足すことになる。',
 };
 
 const POLICY_NOTE: L = {
-  en: 'The owner rows are generated from scenario data, so adding a document means regenerating this table.',
-  ja: 'owner の行はシナリオのデータから生成されている。document が増えた場合はこの表の再生成が必要になる。',
+  en: 'A p row grants a permission: p, alice, design-doc, edit. A g row puts something in a group; here g, design-doc, engineering puts the document in its folder, so a permission on the folder reaches it. The owner rows are generated from scenario data, so adding a document means regenerating this table.',
+  ja: 'p の行は権限を与える (p, alice, design-doc, edit)。g の行はグループに入れる。ここでの g, design-doc, engineering は文書をフォルダに入れる行で、フォルダへの権限が文書にも届く。owner の行はシナリオのデータから生成されている。document が増えた場合はこの表の再生成が必要になる。',
 };
 
 /** enforce()'s arguments, in the order the model's request_definition declares them. */

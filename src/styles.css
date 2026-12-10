@@ -1031,9 +1031,18 @@ main {
 .graph-scroll {
   overflow-x: auto;
 }
+.scroll-hint {
+  display: none;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
 @media (max-width: 720px) {
   .rgraph {
     min-width: 640px;
+  }
+  .scroll-hint {
+    display: block;
   }
   .sb-count {
     white-space: nowrap;
@@ -1633,7 +1642,7 @@ main {
   background: var(--paper-2);
   border-radius: 4px;
   padding: 6px 8px;
-  max-height: 9.5em;
+  max-height: 11em;
 }
 
 .j-why {
@@ -2718,7 +2727,7 @@ textarea {
 }
 
 .journey-block {
-  margin-top: 72px;
+  margin-top: 8px;
 }
 
 .facts .chip {
