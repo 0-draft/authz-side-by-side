@@ -412,8 +412,8 @@ export const GUIDE = {
     ja: 'Cedar と Rego はここでは同じ答えを出すが、作りは違う。Cedar は言語を意図的に絞っており、ポリシーを実行前にスキーマ (どの entity 型と属性があるかの宣言) で検査でき、ツールで解析できる。Rego は任意の JSON を受け取り、ほぼ何でも書ける。そのぶん、フィールド名の綴りを誤ってもエラーにはならない。ルールが成立しなくなり、何も言わずに拒否される。',
   },
   take4: {
-    en: 'Classic Zanzibar answers every check from stored tuples alone; that is what lets Google run it at its scale with consistent answers. Conditions are how ReBAC later made room for facts that are not stored: relationships still say who, and a condition checked against the request’s context says when. OpenFGA calls them conditions; SpiceDB calls them caveats.',
-    ja: '古典的な Zanzibar は、保存したタプルだけから check に答える。Google の規模で一貫した答えを返せるのはそのためである。保存されない事実を扱えるようにしたのが、のちに加わった condition である。「誰か」は今まで通り関係が決め、「いつか」はリクエストの context に対して評価する condition が決める。OpenFGA では condition、SpiceDB では caveat と呼ぶ。',
+    en: 'Classic Zanzibar answers every check from stored tuples alone, so a fact that is not stored, such as the time of the request, has no place in it. Conditions are how ReBAC later made room for facts that are not stored: relationships still say who, and a condition checked against the request’s context says when. OpenFGA calls them conditions; SpiceDB calls them caveats.',
+    ja: '古典的な Zanzibar は、保存したタプルだけから check に答える。リクエストの時刻のように保存されない事実は、入る場所がない。保存されない事実を扱えるようにしたのが、のちに加わった condition である。「誰か」は今まで通り関係が決め、「いつか」はリクエストの context に対して評価する condition が決める。OpenFGA では condition、SpiceDB では caveat と呼ぶ。',
   },
   takeTest: {
     en: 'Test policies the way you test code. This page runs every request through every engine and through a plain reading of the four rules, and the build fails on any difference it does not expect.',

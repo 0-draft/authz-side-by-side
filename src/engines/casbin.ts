@@ -111,10 +111,24 @@ const MODEL_NOTE: L = {
   ja: 'この書き方では、条件が増えるたびに同じ matcher の1行に書き足すことになる。',
 };
 
-const POLICY_NOTE: L = {
-  en: 'A p row grants a permission: p, alice, design-doc, edit. A g row puts something in a group; here g, design-doc, engineering puts the document in its folder, so a permission on the folder reaches it. The owner rows are generated from scenario data, so adding a document means regenerating this table.',
-  ja: 'p の行は権限を与える (p, alice, design-doc, edit)。g の行はグループに入れる。ここでの g, design-doc, engineering は文書をフォルダに入れる行で、フォルダへの権限が文書にも届く。owner の行はシナリオのデータから生成されている。document が増えた場合はこの表の再生成が必要になる。',
-};
+/** The g rows exist only once the folder-admin rule is in, so they are explained only then. */
+function policyNote(requirements: readonly string[]): L {
+  const g = requirements.includes('R2');
+  return {
+    en:
+      'A p row grants a permission: p, alice, design-doc, edit.' +
+      (g
+        ? ' A g row puts something in a group; here g, design-doc, engineering puts the document in its folder, so a permission on the folder reaches it.'
+        : '') +
+      ' The owner rows are generated from scenario data, so adding a document means regenerating this table.',
+    ja:
+      'p の行は権限を与える (p, alice, design-doc, edit)。' +
+      (g
+        ? 'g の行はグループに入れる。ここでの g, design-doc, engineering は文書をフォルダに入れる行で、フォルダへの権限が文書にも届く。'
+        : '') +
+      'owner の行はシナリオのデータから生成されている。document が増えた場合はこの表の再生成が必要になる。',
+  };
+}
 
 /** enforce()'s arguments, in the order the model's request_definition declares them. */
 export function casbinWire(req: AccessRequest): WireCall<[string, string, string, number]> {
@@ -155,7 +169,7 @@ export const casbinEngine: PolicyEngine = {
           label: 'policy.csv',
           lang: 'csv',
           code: buildPolicy(scenario, requirements),
-          note: POLICY_NOTE,
+          note: policyNote(requirements),
         },
       ],
       support: SUPPORT,
