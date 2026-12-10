@@ -1,3 +1,4 @@
+import { withCode } from './icons';
 import { useRef, useState } from 'react';
 import type { EngineMeta, Projection, SourceView } from '../core/engine';
 import { UI, fill, type Lang } from '../i18n';
@@ -101,14 +102,16 @@ export function SourceTabs({ lang, items }: Props) {
         aria-labelledby={`tab-${current.engine.id}`}
       >
         <p className="tab-about">
-          {t(current.engine.paradigm)}. {t(current.engine.tagline)}
+          {t(current.engine.paradigm)}
+          {lang === 'ja' ? '。' : '. '}
+          {t(current.engine.tagline)}
         </p>
         <div className="sources">
           {current.projection.sources.map((src) => {
             const body = (
               <>
                 <Code src={src} empty={t(UI.emptyAtStage)} />
-                {src.note && <p className="src-note">{t(src.note)}</p>}
+                {src.note && <p className="src-note">{withCode(t(src.note))}</p>}
               </>
             );
             return (

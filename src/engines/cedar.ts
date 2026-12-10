@@ -7,7 +7,7 @@ import type {
   WireCall,
 } from '../core/engine';
 import { allow, deny, viaWire } from '../core/engine';
-import type { AccessRequest, Scenario } from '../core/scenario';
+import { REQUIREMENTS, type AccessRequest, type Scenario } from '../core/scenario';
 import type { L, Lang } from '../i18n';
 
 const entityRef = (type: string, id: string) => ({ __entity: { type, id } });
@@ -33,46 +33,51 @@ function buildEntities(scenario: Scenario) {
 }
 
 const COMMENTS: Record<string, L> = {
-  R1: { en: '// the owner can edit', ja: '// owner は編集できる' },
+  R1: { en: '// the owner can edit', ja: '// 文書の所有者は編集できる' },
   R2: {
     en: '// an admin of the containing folder can also edit',
     ja: '// 所属フォルダの admin も編集できる',
   },
   R4: {
     en: '// anyone can view a public document',
-    ja: '// public な document は誰でも閲覧できる',
+    ja: '// 公開文書は誰でも閲覧できる',
   },
 };
 
-function buildPolicies(requirements: readonly string[], lang: Lang): string {
+/**
+ * One policy per rule, keyed by the rule's id. Cedar takes the ids as given, so a
+ * decision names the rule that allowed it instead of an anonymous policy0.
+ */
+function buildPolicySet(requirements: readonly string[], lang: Lang): Record<string, string> {
   const has = (r: string) => requirements.includes(r);
   // R3 costs two extra comparisons and nothing else, because context is built into the
   // request model rather than having to be threaded in.
   const hours = has('R3') ? ' && context.hour >= 9 && context.hour < 18' : '';
-  const out: string[] = [];
+  const out: Record<string, string> = {};
 
   if (has('R1')) {
-    out.push(
+    out.R1 =
       `${COMMENTS.R1[lang]}\n` +
-        `permit(principal, action == Action::"edit", resource)\n` +
-        `when { resource.owner == principal${hours} };`,
-    );
+      `permit(principal, action == Action::"edit", resource)\n` +
+      `when { resource.owner == principal${hours} };`;
   }
   if (has('R2')) {
-    out.push(
+    out.R2 =
       `${COMMENTS.R2[lang]}\n` +
-        `permit(principal, action == Action::"edit", resource)\n` +
-        `when { resource.folder.admins.contains(principal)${hours} };`,
-    );
+      `permit(principal, action == Action::"edit", resource)\n` +
+      `when { resource.folder.admins.contains(principal)${hours} };`;
   }
   if (has('R4')) {
-    out.push(
+    out.R4 =
       `${COMMENTS.R4[lang]}\n` +
-        `permit(principal, action == Action::"view", resource)\n` +
-        `when { resource.isPublic };`,
-    );
+      `permit(principal, action == Action::"view", resource)\n` +
+      `when { resource.isPublic };`;
   }
-  return out.join('\n\n');
+  return out;
+}
+
+function buildPolicies(requirements: readonly string[], lang: Lang): string {
+  return Object.values(buildPolicySet(requirements, lang)).join('\n\n');
 }
 
 const SUPPORT: Record<string, RequirementSupport> = {
@@ -86,8 +91,8 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R2: {
     level: 'native',
     note: {
-      en: "Follow the resource's folder reference and test set membership with contains. Cedar also has an entity hierarchy and an in operator; this projection does not need them, because the relationship is held as an attribute.",
-      ja: 'resource から folder の参照を辿り、contains で集合の包含を判定する。Cedar には entity 階層と in 演算子も存在するが、この射影では関係を属性として保持しているため使用していない。',
+      en: "Follow the resource's folder reference and test set membership with contains. Cedar also has an entity hierarchy and an in operator; this page does not need them, because it holds the relationship as an attribute.",
+      ja: 'resource から folder の参照を辿り、contains で集合の包含を判定する。Cedar には entity 階層と in 演算子も存在するが、このページでは関係を属性として保持しているため使用していない。',
     },
   },
   R3: {
@@ -100,8 +105,8 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R4: {
     level: 'native',
     note: {
-      en: 'A resource attribute lookup, well within what Cedar was designed for; its syntax covers role-based, attribute-based and relation-based models alike.',
-      ja: 'リソース属性の参照であり、Cedar の設計上の想定内にある。Cedar の構文はロール・属性・関係のいずれのモデルも対象としている。',
+      en: 'A resource attribute lookup.',
+      ja: 'リソース属性の参照である。',
     },
   },
 };
@@ -139,14 +144,13 @@ export const cedarEngine: PolicyEngine = {
     id: 'cedar',
     name: 'Cedar',
     paradigm: {
-      en: 'Declarative DSL, deliberately restricted so it stays analyzable',
-      ja: '宣言型 DSL (解析可能性を保つため表現力を意図的に制限)',
+      en: 'A small policy language, deliberately limited',
+      ja: '意図的に機能を絞った小さなポリシー言語',
     },
-    year: 2023,
     origin: 'AWS',
     tagline: {
-      en: 'Fast, safe, and provable. The design that traded expressiveness for formal verification.',
-      ja: '高速性・安全性・検証可能性を優先し、形式検証できる範囲に言語を絞った設計。',
+      en: 'Designed so policies can be checked against a schema and analyzed automatically.',
+      ja: 'ポリシーをスキーマで検査し、自動で解析できるように設計されている。',
     },
   },
 
@@ -161,7 +165,7 @@ export const cedarEngine: PolicyEngine = {
           code: buildPolicies(requirements, lang),
           note: {
             en: 'Each new rule adds one policy. Traversal and conditions are both handled by the language itself.',
-            ja: '要件が増えてもポリシーが1本増えるだけである。関係の traversal も条件も言語側が担う。',
+            ja: '要件が増えてもポリシーが1本増えるだけである。関係の探索も条件も言語側が担う。',
           },
         },
         {
@@ -180,7 +184,7 @@ export const cedarEngine: PolicyEngine = {
 
   async prepare(scenario: Scenario, requirements: readonly string[]): Promise<Evaluator> {
     await ensureCedarLoaded();
-    const policies = buildPolicies(requirements, 'en');
+    const policies = buildPolicySet(requirements, 'en');
     const entities = buildEntities(scenario);
 
     return viaWire(cedarWire, async (call) => {
@@ -202,8 +206,8 @@ export const cedarEngine: PolicyEngine = {
       if (res.response.decision === 'allow') {
         return allow(
           {
-            en: `Satisfied by permit policy ${determining.join(', ')}`,
-            ja: `permit ポリシー ${determining.join(', ')} が成立した`,
+            en: `Allowed by the permit for “${determining.map((id) => REQUIREMENTS[id]?.name.en ?? id).join('”, “')}”`,
+            ja: `「${determining.map((id) => REQUIREMENTS[id]?.name.ja ?? id).join('」「')}」の permit が成立した`,
           },
           determining.map((p) => `determining policy: ${p}`),
         );

@@ -79,22 +79,22 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R1: {
     level: 'awkward',
     note: {
-      en: 'This projection passes the resource as an opaque id, so ownership has to be expanded into one policy row per document and the table must be regenerated whenever a document is added. Casbin can avoid that in ABAC mode by passing the resource as an object and matching r.sub == r.obj.owner, at the cost of the policy table no longer being the whole policy.',
-      ja: 'この射影は resource を不透明な ID として渡すため、所有関係を document 1件ごとのポリシー行へ展開する必要があり、document が追加されるたびに表の再生成を要する。Casbin は ABAC モードで resource をオブジェクトとして渡し r.sub == r.obj.owner と記述すればこれを回避できるが、その場合はポリシー表がポリシーの全体ではなくなる。',
+      en: 'This page passes the resource as an opaque id, so ownership has to be expanded into one policy row per document and the table must be regenerated whenever a document is added. Casbin can avoid that in ABAC mode by passing the resource as an object and matching r.sub == r.obj.owner, at the cost of the policy table no longer being the whole policy.',
+      ja: 'このページでは resource を不透明な ID として渡すため、所有関係を document 1件ごとのポリシー行へ展開する必要があり、document が追加されるたびに表の再生成を要する。Casbin は ABAC モードで resource をオブジェクトとして渡し r.sub == r.obj.owner と記述すればこれを回避できるが、その場合はポリシー表がポリシーの全体ではなくなる。',
     },
   },
   R2: {
     level: 'native',
     note: {
-      en: 'Object grouping expresses document-to-folder membership, so a permission on the folder reaches the document. Hierarchy is what Casbin is good at.',
-      ja: 'object grouping により document と folder の所属関係を表現でき、folder に対する権限が document に波及する。階層構造は Casbin が得意とする領域である。',
+      en: 'Object grouping expresses document-to-folder membership, so a permission on the folder reaches the document.',
+      ja: 'object grouping により document と folder の所属関係を表現でき、folder に対する権限が document に波及する。',
     },
   },
   R3: {
     level: 'awkward',
     note: {
-      en: 'In this projection the hour is appended to the request tuple and tested inside the matcher, so the per-action branch lands in the same expression and readability degrades quickly. Casbin can instead move the condition into the policy row with eval() and leave the matcher fixed, which is the better shape once the conditions outnumber the rules.',
-      ja: 'この射影では hour を request タプルに追加し matcher 式の中で判定するため、action ごとの分岐も同じ式に入り可読性が急速に低下する。Casbin には条件をポリシー行側へ移して matcher を固定できる eval() もあり、条件の数がルールの数を上回る段階ではそちらのほうが適している。',
+      en: 'Here the hour is added to what the app sends and tested inside the matcher, so the matcher now also has to say which actions the hours apply to, all in one expression. Casbin can instead write a condition into each policy row and keep the matcher fixed, which reads better once there are more conditions than rules.',
+      ja: 'ここではアプリが送る値に hour を加え、matcher 式の中で判定している。そのため、営業時間をどの action に適用するかまで同じ1つの式に書くことになる。Casbin は条件を各ポリシー行に書いて matcher を固定することもでき、条件の数がルールの数を上回るならそのほうが読みやすい。',
     },
   },
   R4: {
@@ -107,14 +107,28 @@ const SUPPORT: Record<string, RequirementSupport> = {
 };
 
 const MODEL_NOTE: L = {
-  en: 'Written this way, conditions accumulate in one matcher line as requirements grow. This is where that style gives out.',
-  ja: 'この書き方では、要件が増えるほど matcher の1行に条件が積み上がる。この方式の可読性はここで限界に達する。',
+  en: 'Written this way, every new condition goes into the same matcher line.',
+  ja: 'この書き方では、条件が増えるたびに同じ matcher の1行に書き足すことになる。',
 };
 
-const POLICY_NOTE: L = {
-  en: 'The owner rows are generated from scenario data, so adding a document means regenerating this table.',
-  ja: 'owner の行はシナリオのデータから生成されている。document が増えた場合はこの表の再生成が必要になる。',
-};
+/** The g rows exist only once the folder-admin rule is in, so they are explained only then. */
+function policyNote(requirements: readonly string[]): L {
+  const g = requirements.includes('R2');
+  return {
+    en:
+      'A p row grants a permission: p, alice, design-doc, edit.' +
+      (g
+        ? ' A g row puts something in a group; here g, design-doc, engineering puts the document in its folder, so a permission on the folder reaches it.'
+        : '') +
+      ' The owner rows are generated from scenario data, so adding a document means regenerating this table.',
+    ja:
+      'p の行は権限を与える (p, alice, design-doc, edit)。' +
+      (g
+        ? 'g の行はグループに入れる。ここでの g, design-doc, engineering は文書をフォルダに入れる行で、フォルダへの権限が文書にも届く。'
+        : '') +
+      'owner の行はシナリオのデータから生成されている。document が増えた場合はこの表の再生成が必要になる。',
+  };
+}
 
 /** enforce()'s arguments, in the order the model's request_definition declares them. */
 export function casbinWire(req: AccessRequest): WireCall<[string, string, string, number]> {
@@ -135,11 +149,10 @@ export const casbinEngine: PolicyEngine = {
     id: 'casbin',
     name: 'Casbin',
     paradigm: {
-      en: 'A model file plus a policy table, evaluated by a matcher expression',
-      ja: 'モデル定義とポリシー表を matcher 式で評価する方式',
+      en: 'A table of rules (policy.csv), and a model file whose matcher expression decides which row applies',
+      ja: 'ルールの表 (policy.csv) と、どの行が当てはまるかを matcher 式で決めるモデルファイル',
     },
-    year: 2017,
-    origin: 'Yang Luo / Apache Casbin (incubating since 2026)',
+    origin: 'Apache Casbin',
     tagline: {
       en: 'A general engine whose access model is swapped out by configuration. RBAC or ABAC, depending on the matcher.',
       ja: 'モデルを設定ファイルで差し替える汎用エンジン。RBAC にも ABAC にも matcher 次第で対応する。',
@@ -156,7 +169,7 @@ export const casbinEngine: PolicyEngine = {
           label: 'policy.csv',
           lang: 'csv',
           code: buildPolicy(scenario, requirements),
-          note: POLICY_NOTE,
+          note: policyNote(requirements),
         },
       ],
       support: SUPPORT,
