@@ -288,7 +288,7 @@ export const GUIDE = {
   toc: { en: 'Contents', ja: '目次' },
   readFromTop: {
     en: 'No background in authorization needed. Read from the top: each chapter uses only what the ones before it explained.',
-    ja: '認可の前提知識は要らない。上から順に読めば、各章は前の章で説明したことだけを使って進む。',
+    ja: '認可の前提知識は必要ない。上から順に読めば、各章は前の章で説明したことだけを使って進む。',
   },
 
   primerHeading: { en: 'What authorization is', ja: '認可とは何か' },
@@ -298,7 +298,7 @@ export const GUIDE = {
   },
   primerQuestion: {
     en: 'Every authorization check is one question with the same four parts:',
-    ja: '認可の判定は、毎回同じ4つの部品でできた1つの問いである。',
+    ja: '認可の判定は、毎回同じ4つの要素からなる1つの問いである。',
   },
   primerWho: { en: 'who', ja: '誰が' },
   primerDoes: { en: 'wants to do what', ja: '何を' },
@@ -315,7 +315,7 @@ export const GUIDE = {
   primerFlowAnswer: { en: 'allow or deny', ja: '許可 か 拒否' },
   primerThree: {
     en: 'The engine answers from three things only: the rules it was given, the facts it has stored, and the question itself. Something that is in none of the three cannot change the answer. That one sentence is the whole story of this page.',
-    ja: 'エンジンが答えの材料にできるのは3つだけである。与えられたルール、保存している事実、そして問いそのもの。この3つのどれにも入っていない情報は、答えを変えられない。このページの話は、すべてこの一文に行き着く。',
+    ja: 'エンジンが答えの材料にできるのは3つだけである。与えられたルール、保存している事実、そして問いそのもの。この3つのどれにも入っていない情報は、答えを変えられない。このページの内容は、すべてこの一文に集約される。',
   },
   primerDeny: {
     en: 'Every engine on this page is set up to say no unless a rule says yes. Cedar and the two ReBAC models work that way by design: no permit, or no path, means no. Casbin and Rego are configured to here (Casbin’s policy effect only allows on a matching allow row; the Rego policy declares default allow := false).',
@@ -365,7 +365,7 @@ export const GUIDE = {
   rosterHeading: { en: 'The five engines', ja: '5つのエンジン' },
   rosterLede: {
     en: 'Five different answers to the same job. Here are their names; the next chapter shows what each one is actually handed.',
-    ja: '同じ仕事に対する5通りの答え方。ここでは名前と出自だけ押さえる。各エンジンに実際に何が渡るかは次の章で見る。',
+    ja: '同じ仕事に対する5通りの答え方。ここでは名称と出自だけを示す。各エンジンに実際に何が渡るかは次の章で見る。',
   },
   rosterFrom: { en: 'From', ja: '出自' },
   rosterSince: { en: 'Since', ja: '登場' },
@@ -392,7 +392,7 @@ export const GUIDE = {
   },
   take4: {
     en: 'Conditions are how ReBAC closed the gap: relationships still say who, and a condition checked against the request’s context says when. OpenFGA turned conditional tuples on by default in v1.4.0 (December 2023); SpiceDB calls the same idea caveats.',
-    ja: 'ReBAC はこの穴を condition で埋めた。「誰か」は今まで通り関係が決め、「いつか」はリクエストの context に対して評価する condition が決める。OpenFGA は v1.4.0 (2023年12月) で条件付きタプルを既定で有効にした。SpiceDB では同じ仕組みを caveat と呼ぶ。',
+    ja: 'ReBAC はこの制約を condition で補った。「誰か」は今まで通り関係が決め、「いつか」はリクエストの context に対して評価する condition が決める。OpenFGA は v1.4.0 (2023年12月) で条件付きタプルを既定で有効にした。SpiceDB では同じ仕組みを caveat と呼ぶ。',
   },
   take5: {
     en: 'When choosing: if your rules are mostly about who is related to what (sharing, folders, teams), a ReBAC engine models them directly. If they depend on the request itself (time, device, network), you need an engine whose question has room for context, or ReBAC with conditions.',
@@ -502,7 +502,7 @@ export const GUIDE = {
       term: { en: 'PDP and PEP', ja: 'PDP と PEP' },
       def: {
         en: 'The policy decision point decides (every engine on this page is one). The policy enforcement point asks it and acts on the answer: your app, a gateway, a proxy.',
-        ja: 'PDP (policy decision point) は判定する側で、このページのエンジンはどれもこれにあたる。PEP (policy enforcement point) は PDP に問い合わせ、答えに従って実際に通す・止める側。アプリ、ゲートウェイ、プロキシなど。',
+        ja: 'PDP (policy decision point) は判定する側で、このページのエンジンはどれもこれにあたる。PEP (policy enforcement point) は PDP に問い合わせ、答えに従って実際にアクセスを許可・遮断する側。アプリ、ゲートウェイ、プロキシなど。',
       },
     },
   ] satisfies { term: L; def: L }[],
