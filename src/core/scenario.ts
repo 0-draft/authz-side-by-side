@@ -43,7 +43,7 @@ export interface Requirement {
 export const REQUIREMENTS: Record<string, Requirement> = {
   R1: {
     id: 'R1',
-    name: { en: 'Owner', ja: '持ち主' },
+    name: { en: 'Owner', ja: '所有者' },
     label: {
       en: 'The owner of a document can edit it',
       ja: '文書の所有者は編集できる',
@@ -54,7 +54,7 @@ export const REQUIREMENTS: Record<string, Requirement> = {
     name: { en: 'Folder admin', ja: 'フォルダ管理者' },
     label: {
       en: 'An admin of the folder a document belongs to can also edit it',
-      ja: 'document が属する folder の admin も編集できる',
+      ja: '文書が入っているフォルダの管理者も編集できる',
     },
   },
   R3: {

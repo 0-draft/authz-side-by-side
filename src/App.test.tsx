@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import App from './App';
 import { RequestMap } from './components/RequestMap';
-import { DEFAULT_SCENARIO, enumerateRequests } from './core/scenario';
+import { DEFAULT_SCENARIO, STEPS, enumerateRequests } from './core/scenario';
+import { expectedDecision } from './core/oracle';
 import { cedarEngine } from './engines/cedar';
 import { casbinEngine } from './engines/casbin';
 import { regoEngine } from './engines/rego';
@@ -213,5 +214,23 @@ describe('the teaching chapters', () => {
       return all.filter((r) => s[r].level === 'awkward').map((r) => `${e.meta.id}:${r}`);
     });
     expect(new Set(attr('data-awkward')[0].split('|'))).toEqual(new Set(declared));
+  });
+
+  it('the default-deny example in the rules chapter holds for the scenario', () => {
+    // The copy says alice cannot view her own design-doc: she owns it, it is not public,
+    // and no rule lets an owner view. If the scenario changes, this has to fail first.
+    const doc = DEFAULT_SCENARIO.documents['design-doc'];
+    expect(doc.owner).toBe('alice');
+    expect(doc.isPublic).toBe(false);
+    const all = STEPS[STEPS.length - 1].requirements;
+    for (let hour = 0; hour < 24; hour++) {
+      const req = {
+        subject: 'alice',
+        action: 'view' as const,
+        resource: 'design-doc',
+        context: { hour, mfa: true },
+      };
+      expect(expectedDecision(DEFAULT_SCENARIO, all, req)).toBe('deny');
+    }
   });
 });

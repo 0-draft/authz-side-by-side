@@ -362,11 +362,10 @@ export default function App() {
     ['world-h', GUIDE.worldHeading],
     ['rules-h', UI.rulesHeading],
     ['roster-h', GUIDE.rosterHeading],
-    ['journey-h', UI.journeyHeading],
     ['lab-h', UI.labHeading],
-    ...(failures.rego ? [] : [['edit-h', UI.editHeading] as const]),
-    ['take-h', GUIDE.takeHeading],
+    ['journey-h', UI.journeyHeading],
     ['cases-h', UI.casesHeading],
+    ['take-h', GUIDE.takeHeading],
     ['gloss-h', GUIDE.glossHeading],
   ] as const;
   const chapterNo = (id: string) => chapters.findIndex(([c]) => c === id) + 1;
@@ -493,25 +492,12 @@ export default function App() {
             </li>
           ))}
         </ol>
+        <p className="lede rules-lede">{t(UI.rulesLede)}</p>
       </section>
 
       <section className="chapter" aria-labelledby="roster-h">
         {heading('roster-h', t(GUIDE.rosterHeading))}
         <Roster lang={lang} engines={ALL_ENGINES.map((e) => e.meta)} />
-      </section>
-
-      <section className="block journey-block" aria-labelledby="journey-h">
-        {heading('journey-h', t(UI.journeyHeading), true)}
-        <p className="lede">{t(UI.journeyLede)}</p>
-        <Journey
-          lang={lang}
-          run={sceneRun}
-          scenes={SCENES}
-          scene={scene}
-          onScene={setScene}
-          lanes={lanes}
-          total={ALL_ENGINES.length}
-        />
       </section>
 
       <section className="lab-intro" aria-labelledby="lab-h">
@@ -555,7 +541,11 @@ export default function App() {
                     <span className="sb-body">
                       <span className="sb-title">{t(s.title)}</span>
                       <span className="sb-count" data-split={split} aria-hidden="true">
-                        {sum.state === 'evaluating' ? '…' : sum.clashes}
+                        {sum.state === 'evaluating'
+                          ? '…'
+                          : split
+                            ? fill(t(UI.stageSplitShort), sum.clashes ?? 0)
+                            : t(UI.stageAgree)}
                       </span>
                       <span className="sb-status" data-split={split}>
                         {status}
@@ -689,7 +679,16 @@ export default function App() {
               {labPart(2)}
               {t(UI.mapHeading)}
             </h2>
-            <p className="lede">{fill(t(UI.mapLede), MAP_REQUESTS.length)}</p>
+            <p className="lede">
+              {fill(
+                t(UI.mapLede),
+                MAP_REQUESTS.length,
+                users.length,
+                ACTIONS.length,
+                docs.length,
+                MAP_HOURS.length,
+              )}
+            </p>
             <p className="tally" data-tally={tally} aria-live="polite">
               {tally === 'evaluating' ? (
                 t(UI.evaluating)
@@ -749,19 +748,30 @@ export default function App() {
                         {fill(t(x.ok ? UI.graphReached : UI.graphNotReached), relation)}
                       </span>
                     </figcaption>
-                    <RebacGraph
-                      tuples={x.tuples}
-                      path={x.path}
-                      label={t(UI.graphAlt)}
-                      conditionState={(tp) => {
-                        if (!tp.condition) return undefined;
-                        const holds = BUSINESS_HOURS.holds(req.context);
-                        return {
-                          holds,
-                          caption: fill(t(holds ? UI.conditionTrue : UI.conditionFalse), hh(hour)),
-                        };
-                      }}
-                    />
+                    {/* On a phone the graph keeps a readable size and scrolls sideways. */}
+                    <div
+                      className="graph-scroll"
+                      tabIndex={0}
+                      role="region"
+                      aria-label={t(UI.graphAlt)}
+                    >
+                      <RebacGraph
+                        tuples={x.tuples}
+                        path={x.path}
+                        label={t(UI.graphAlt)}
+                        conditionState={(tp) => {
+                          if (!tp.condition) return undefined;
+                          const holds = BUSINESS_HOURS.holds(req.context);
+                          return {
+                            holds,
+                            caption: fill(
+                              t(holds ? UI.conditionTrue : UI.conditionFalse),
+                              hh(hour),
+                            ),
+                          };
+                        }}
+                      />
+                    </div>
                     <details className="trace">
                       <summary>{t(UI.traceLabel)}</summary>
                       <pre tabIndex={0}>{x.trace.join('\n')}</pre>
@@ -803,7 +813,9 @@ export default function App() {
                               <i aria-hidden="true" />
                               {t(repLabel[s.level])}
                             </span>
-                            <span className="rep-note">{t(s.note)}</span>
+                            {/* Only a forced or impossible rule needs its reason on the page;
+                              "fits the language" speaks for itself. */}
+                            {s.level !== 'native' && <span className="rep-note">{t(s.note)}</span>}
                           </td>
                         );
                       })}
@@ -827,7 +839,10 @@ export default function App() {
             already says why, so the section is left out rather than waiting forever. */}
           {!failures.rego && (
             <section className="block" aria-labelledby="edit-h">
-              {heading('edit-h', t(UI.editHeading))}
+              <h2 id="edit-h">
+                {labPart(6)}
+                {t(UI.editHeading)}
+              </h2>
               <p className="lede">{t(UI.editLede)}</p>
               <RegoEditor
                 // Remount on a new stage, so an edit is not carried across to rules it was
@@ -845,9 +860,18 @@ export default function App() {
         </main>
       </div>
 
-      <section className="chapter" aria-labelledby="take-h">
-        {heading('take-h', t(GUIDE.takeHeading))}
-        <Takeaways lang={lang} facts={takeaways} />
+      <section className="block journey-block" aria-labelledby="journey-h">
+        {heading('journey-h', t(UI.journeyHeading), true)}
+        <p className="lede">{t(UI.journeyLede)}</p>
+        <Journey
+          lang={lang}
+          run={sceneRun}
+          scenes={SCENES}
+          scene={scene}
+          onScene={setScene}
+          lanes={lanes}
+          total={ALL_ENGINES.length}
+        />
       </section>
 
       <section className="cases-block" aria-labelledby="cases-h">
@@ -865,6 +889,11 @@ export default function App() {
             document.getElementById('journey-h')?.scrollIntoView({ block: 'start' });
           }}
         />
+      </section>
+
+      <section className="chapter" aria-labelledby="take-h">
+        {heading('take-h', t(GUIDE.takeHeading))}
+        <Takeaways lang={lang} facts={takeaways} />
       </section>
 
       <section className="chapter" aria-labelledby="gloss-h">

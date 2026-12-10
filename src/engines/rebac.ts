@@ -400,15 +400,15 @@ const SHARED_SUPPORT: Record<'R1' | 'R2' | 'R4', RequirementSupport> = {
   R1: {
     level: 'native',
     note: {
-      en: 'Ownership is a single tuple. Holding relationships as data is what this model assumes.',
-      ja: 'owner はタプル1本で表現される。関係をデータとして保持することがこのモデルの前提である。',
+      en: 'Ownership is a single tuple.',
+      ja: '所有はタプル1本で表せる。',
     },
   },
   R2: {
     level: 'native',
     note: {
-      en: 'This is tuple-to-userset (admin from parent), the shape Zanzibar is built for.',
-      ja: 'tuple-to-userset (admin from parent) そのものであり、Zanzibar が最も得意とする形である。',
+      en: 'One rewrite rule: an admin of the parent folder is an editor of the document.',
+      ja: '「親フォルダの admin は文書の editor」という書き換え規則1つで書ける。',
     },
   },
   R4: {
@@ -584,11 +584,10 @@ export const rebacEngine: PolicyEngine = {
     id: 'rebac',
     name: 'ReBAC (Zanzibar)',
     paradigm: {
-      en: 'Stored relationships, and a graph search over them',
-      ja: '保存した関係と、それを辿るグラフ探索',
+      en: 'Stored relationships, and a graph search over them. It is asked about a relation: “may edit” becomes “is an editor”',
+      ja: '保存した関係と、それを辿るグラフ探索。問いは relation で表す (「編集できるか」は「editor か」になる)',
     },
-    year: 2019,
-    origin: 'Google (paper) / OpenFGA',
+    origin: 'Google',
     tagline: {
       en: 'Permission as reachability in a graph. The model behind sharing in Drive, Calendar, Photos and the rest of Google.',
       ja: '権限をグラフの到達可能性として解く方式。Drive や Calendar をはじめとする Google 各サービスの共有を支えるモデルである。',
@@ -614,8 +613,7 @@ export const rebacConditionsEngine: PolicyEngine = {
     },
     // OpenFGA v1.4.0 (2023-12) enabled conditional relationship tuples by default.
     // SpiceDB shipped the same idea earlier, as experimental caveats in v1.14.0 (2022-11).
-    year: 2023,
-    origin: 'SpiceDB caveats (2022) / OpenFGA conditions (2023)',
+    origin: 'SpiceDB / OpenFGA',
     tagline: {
       en: 'The same graph, with an attribute check laid on top. Relationships say who; a condition says when.',
       ja: '同じグラフの上に属性による判定を重ねる。誰かは関係が、いつかは condition が決める。',

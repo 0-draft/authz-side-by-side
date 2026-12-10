@@ -101,7 +101,9 @@ export function SourceTabs({ lang, items }: Props) {
         aria-labelledby={`tab-${current.engine.id}`}
       >
         <p className="tab-about">
-          {t(current.engine.paradigm)}. {t(current.engine.tagline)}
+          {t(current.engine.paradigm)}
+          {lang === 'ja' ? '。' : '. '}
+          {t(current.engine.tagline)}
         </p>
         <div className="sources">
           {current.projection.sources.map((src) => {

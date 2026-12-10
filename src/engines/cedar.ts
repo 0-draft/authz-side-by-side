@@ -105,8 +105,8 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R4: {
     level: 'native',
     note: {
-      en: 'A resource attribute lookup, well within what Cedar was designed for; its syntax covers role-based, attribute-based and relation-based models alike.',
-      ja: 'リソース属性の参照であり、Cedar の設計上の想定内にある。Cedar の構文はロール・属性・関係のいずれのモデルも対象としている。',
+      en: 'A resource attribute lookup.',
+      ja: 'リソース属性の参照である。',
     },
   },
 };
@@ -147,7 +147,6 @@ export const cedarEngine: PolicyEngine = {
       en: 'A small policy language, deliberately limited',
       ja: '意図的に機能を絞った小さなポリシー言語',
     },
-    year: 2023,
     origin: 'AWS',
     tagline: {
       en: 'Designed so policies can be checked against a schema and analyzed automatically.',

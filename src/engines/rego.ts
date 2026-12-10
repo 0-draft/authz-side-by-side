@@ -122,8 +122,7 @@ export const regoEngine: PolicyEngine = {
       en: 'A general-purpose policy language over any JSON',
       ja: '任意の JSON を扱う汎用のポリシー言語',
     },
-    year: 2016,
-    origin: 'Styra / CNCF',
+    origin: 'CNCF (from Styra)',
     tagline: {
       en: 'The most expressive engine here, and the one that leaves the most to the person writing it.',
       ja: 'ここで扱うエンジンの中で最も表現力が高く、そのぶん書き手に委ねる部分も多い。',

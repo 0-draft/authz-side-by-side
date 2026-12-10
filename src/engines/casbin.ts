@@ -86,8 +86,8 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R2: {
     level: 'native',
     note: {
-      en: 'Object grouping expresses document-to-folder membership, so a permission on the folder reaches the document. Hierarchy is what Casbin is good at.',
-      ja: 'object grouping により document と folder の所属関係を表現でき、folder に対する権限が document に波及する。階層構造は Casbin が得意とする領域である。',
+      en: 'Object grouping expresses document-to-folder membership, so a permission on the folder reaches the document.',
+      ja: 'object grouping により document と folder の所属関係を表現でき、folder に対する権限が document に波及する。',
     },
   },
   R3: {
@@ -135,11 +135,10 @@ export const casbinEngine: PolicyEngine = {
     id: 'casbin',
     name: 'Casbin',
     paradigm: {
-      en: 'A model file whose matcher expression holds the logic, plus a table of rules',
-      ja: 'ロジックを matcher 式に書くモデルファイルと、ルールの表',
+      en: 'A table of rules (policy.csv), and a model file whose matcher expression decides which row applies',
+      ja: 'ルールの表 (policy.csv) と、どの行が当てはまるかを matcher 式で決めるモデルファイル',
     },
-    year: 2017,
-    origin: 'Yang Luo / Apache Casbin (incubating since 2026)',
+    origin: 'Apache Casbin',
     tagline: {
       en: 'A general engine whose access model is swapped out by configuration. RBAC or ABAC, depending on the matcher.',
       ja: 'モデルを設定ファイルで差し替える汎用エンジン。RBAC にも ABAC にも matcher 次第で対応する。',

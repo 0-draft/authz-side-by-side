@@ -1028,6 +1028,17 @@ main {
   height: auto;
   font-family: var(--mono);
 }
+.graph-scroll {
+  overflow-x: auto;
+}
+@media (max-width: 720px) {
+  .rgraph {
+    min-width: 640px;
+  }
+  .sb-count {
+    white-space: nowrap;
+  }
+}
 
 .r-node rect {
   fill: var(--paper);
@@ -2565,8 +2576,11 @@ textarea {
   font-weight: 600;
   white-space: nowrap;
 }
-.roster td:nth-child(3) {
-  font-family: var(--mono);
+.roster td:nth-child(2) {
+  white-space: nowrap;
+}
+.rules-lede {
+  margin-top: 28px;
 }
 
 /* The lab */

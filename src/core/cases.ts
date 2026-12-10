@@ -247,7 +247,7 @@ export const CASES: Case[] = [
     ].join('\n'),
     how: {
       en: 'Because input is arbitrary JSON, the same language judges an API call, a Kafka topic or a Kubernetes manifest. That is why the Rego policy on this page reads like a general program.',
-      ja: 'input が任意の JSON なので、同じ言語で API 呼び出しも Kafka のトピックも Kubernetes のマニフェストも判定できる。このページの Rego ポリシーが汎用プログラムのように見えるのは、この汎用性のためである。',
+      ja: 'input が任意の JSON なので、同じ言語で API 呼び出しも Kafka のトピックも Kubernetes のマニフェストも判定できる。このページの Rego ポリシーが汎用プログラムのように見えるのはこのためである。',
     },
     fact: {
       en: 'OPA’s self-reported adopters include Goldman Sachs and Capital One for Kubernetes admission, and Netflix for access control across microservices.',
@@ -303,7 +303,7 @@ export const CASES: Case[] = [
     engines: [],
     rule: 'default',
     title: {
-      en: 'What a missing check costs: 800 million documents behind a number in a URL',
+      en: 'No check at all: 800 million documents behind a number in a URL',
       ja: 'チェックが無いと何が起きるか: URL の番号を変えるだけで 8億件の書類',
     },
     problem: {
