@@ -107,3 +107,5 @@ factual claim in the copy.
 ## Licence
 
 MIT
+
+The portraits of alice, bob and carol in `src/assets/avatars/` are [Open Peeps](https://www.openpeeps.com/) by Pablo Stanley (CC0 1.0), exported through [DiceBear](https://www.dicebear.com/).
