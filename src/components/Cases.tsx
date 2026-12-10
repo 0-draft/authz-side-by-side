@@ -1,5 +1,5 @@
 import type { Case } from '../core/cases';
-import { UI, type Lang } from '../i18n';
+import { GUIDE, UI, type Lang } from '../i18n';
 
 interface Props {
   lang: Lang;
@@ -22,20 +22,23 @@ export function Cases({ lang, cases, engineName, onTry }: Props) {
           </header>
           <h3 className="case-title">{t(c.title)}</h3>
           <p className="case-problem">{t(c.problem)}</p>
-          {c.snippet && (
-            <pre className="case-code" tabIndex={0}>
-              <code>{c.snippet}</code>
-            </pre>
-          )}
           <p className="case-how">{t(c.how)}</p>
-          {c.fact && <p className="case-fact">{t(c.fact)}</p>}
-          <footer className="case-foot">
-            {c.scene && (
-              <button type="button" className="case-try" onClick={() => onTry(c.scene!)}>
-                {t(UI.casesTry)}
-              </button>
+          {c.scene && (
+            <button type="button" className="case-try" onClick={() => onTry(c.scene!)}>
+              {t(UI.casesTry)}
+            </button>
+          )}
+          {/* The code, the figures and the citations stay one click away: the card's job
+              is the link between a real system and a rule on this page. */}
+          <details className="case-more">
+            <summary>{t(GUIDE.casesMore)}</summary>
+            {c.snippet && (
+              <pre className="case-code" tabIndex={0}>
+                <code>{c.snippet}</code>
+              </pre>
             )}
-            <span className="case-sources">
+            {c.fact && <p className="case-fact">{t(c.fact)}</p>}
+            <p className="case-sources">
               {t(UI.casesSource)}{' '}
               {c.sources.map((s, i) => (
                 <span key={s.url}>
@@ -45,8 +48,8 @@ export function Cases({ lang, cases, engineName, onTry }: Props) {
                   </a>
                 </span>
               ))}
-            </span>
-          </footer>
+            </p>
+          </details>
         </li>
       ))}
     </ol>

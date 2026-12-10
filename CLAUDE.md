@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-A browser-only teaching site (no backend) that feeds the same authorization requirements to 5 engines, Cedar / OPA (Rego) / Casbin / ReBAC (Zanzibar) / ReBAC + Conditions (OpenFGA-style conditional tuples), and shows where their answers split. The remote is `0-draft/authz-playground`; push to main deploys to GitHub Pages. The UI and code comments are in English; display strings are in two languages, en/ja.
+A browser-only teaching site (no backend) that feeds the same authorization requirements to 5 engines, Cedar / OPA (Rego) / Casbin / ReBAC (Zanzibar) / ReBAC + Conditions (OpenFGA-style conditional tuples), and shows where their answers split. The remote is `0-draft/authz-side-by-side` (renamed from `authz-playground`); push to main deploys to GitHub Pages. The UI and code comments are in English; display strings are in two languages, en/ja.
 
 ## Layout (big picture)
 

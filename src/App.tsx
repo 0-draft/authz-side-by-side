@@ -26,8 +26,18 @@ import { SCENES } from './core/scenes';
 import { CASES } from './core/cases';
 import { Cases } from './components/Cases';
 import { REQUEST_FIELDS, reaches } from './core/wire';
+import {
+  Glossary,
+  Primer,
+  Roster,
+  Takeaways,
+  World,
+  type TakeawayFacts,
+} from './components/Chapters';
+import { awkwardIds, awkwardLabel } from './core/takeaways';
 import { stageSummary, tallyState } from './core/tally';
 import {
+  GUIDE,
   LANGS,
   LANG_LABEL,
   RULE_BASIS,
@@ -52,7 +62,7 @@ const SCENARIO = DEFAULT_SCENARIO;
 // the decision actually flipping rather than sampling the middle of the day twice.
 const MAP_HOURS = [8, 9, 17, 18];
 const MAP_REQUESTS = enumerateRequests(SCENARIO, MAP_HOURS, [true]);
-const REPO = 'https://github.com/0-draft/authz-playground';
+const REPO = 'https://github.com/0-draft/authz-side-by-side';
 
 /**
  * Hands the event loop back so a long sweep cannot freeze the page.
@@ -107,7 +117,7 @@ async function decideAll(ev: Evaluator): Promise<Decision[]> {
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(readStoredLang);
-  const [stepId, setStepId] = useState(3);
+  const [stepId, setStepId] = useState(1);
   const [regoReady, setRegoReady] = useState(false);
   const [rows, setRows] = useState<Record<string, Decision[]>>({});
   const [failures, setFailures] = useState<Record<string, string>>({});
@@ -144,6 +154,7 @@ export default function App() {
   // Rows already computed. Held in a ref so the sweep can skip them without making
   // itself a dependency of the effect that fills it.
   const computed = useRef<Set<string>>(new Set());
+  const doneRef = useRef<HTMLParagraphElement>(null);
 
   const t = (l: { en: string; ja: string }) => l[lang];
   const engines = enginesFor(regoReady);
@@ -322,6 +333,53 @@ export default function App() {
     projection: e.project(SCENARIO, requirements, lang),
   }));
 
+  // Measured, like the walkthrough: which engines' calls carry the hour at all, and
+  // which rules each engine declared possible but forced with every rule in force.
+  const allRules = STEPS[STEPS.length - 1].requirements;
+  const takeaways: TakeawayFacts = {
+    hourCarried: ALL_ENGINES.filter((e) => reaches(e, SCENES[0].req, 'hour')).map(
+      (e) => e.meta.name,
+    ),
+    hourDropped: ALL_ENGINES.filter((e) => !reaches(e, SCENES[0].req, 'hour')).map(
+      (e) => e.meta.name,
+    ),
+    awkward: ALL_ENGINES.flatMap(
+      (e) =>
+        awkwardLabel(
+          lang,
+          e.meta.name,
+          awkwardIds(allRules, e.project(SCENARIO, allRules, lang).support),
+        ) ?? [],
+    ),
+    awkwardIds: ALL_ENGINES.flatMap((e) =>
+      awkwardIds(allRules, e.project(SCENARIO, allRules, lang).support).map(
+        (r) => `${e.meta.id}:${r}`,
+      ),
+    ),
+  };
+  const chapters = [
+    ['primer-h', GUIDE.primerHeading],
+    ['world-h', GUIDE.worldHeading],
+    ['rules-h', UI.rulesHeading],
+    ['roster-h', GUIDE.rosterHeading],
+    ['journey-h', UI.journeyHeading],
+    ['lab-h', UI.labHeading],
+    ...(failures.rego ? [] : [['edit-h', UI.editHeading] as const]),
+    ['take-h', GUIDE.takeHeading],
+    ['cases-h', UI.casesHeading],
+    ['gloss-h', GUIDE.glossHeading],
+  ] as const;
+  const chapterNo = (id: string) => chapters.findIndex(([c]) => c === id) + 1;
+  const heading = (id: string, text: string, focusable = false) => (
+    <h2 id={id} tabIndex={focusable ? -1 : undefined}>
+      <span className="ch-n" aria-hidden="true">
+        {String(chapterNo(id)).padStart(2, '0')}
+      </span>
+      {text}
+    </h2>
+  );
+  const nextStep = STEPS.find((s) => s.id === stepId + 1);
+
   const explain = (variant: Variant) => explainRebac(SCENARIO, requirements, req, variant);
   const repLabel = { native: UI.repNative, awkward: UI.repAwkward, impossible: UI.repImpossible };
 
@@ -366,7 +424,7 @@ export default function App() {
 
       <header className="masthead">
         <div className="masthead-top">
-          <p className="wordmark">Authz Playground</p>
+          <p className="wordmark">Authz Side by Side</p>
           <div className="masthead-tools">
             <a href={REPO}>{t(UI.source)}</a>
             <div className="langswitch" role="group" aria-label={t(UI.langLabel)}>
@@ -386,12 +444,40 @@ export default function App() {
         </div>
         <div className="masthead-body">
           <h1>{t(UI.title)}</h1>
-          <p className="intro">{t(UI.intro)}</p>
+          <div className="intro">
+            <p>{t(UI.intro)}</p>
+            <p className="intro-read">{t(GUIDE.readFromTop)}</p>
+          </div>
         </div>
+        <nav className="toc" aria-labelledby="toc-h">
+          <h2 id="toc-h" className="toc-h">
+            {t(GUIDE.toc)}
+          </h2>
+          <ol>
+            {chapters.map(([id, label], i) => (
+              <li key={id}>
+                <a href={`#${id}`}>
+                  <span className="ch-n">{String(i + 1).padStart(2, '0')}</span>
+                  {t(label)}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
       </header>
 
+      <section className="chapter" aria-labelledby="primer-h">
+        {heading('primer-h', t(GUIDE.primerHeading))}
+        <Primer lang={lang} />
+      </section>
+
+      <section className="chapter" aria-labelledby="world-h">
+        {heading('world-h', t(GUIDE.worldHeading))}
+        <World lang={lang} scenario={SCENARIO} />
+      </section>
+
       <section className="rules-block" aria-labelledby="rules-h">
-        <h2 id="rules-h">{t(UI.rulesHeading)}</h2>
+        {heading('rules-h', t(UI.rulesHeading))}
         <ol className="rules">
           {(['R1', 'R2', 'R3', 'R4'] as const).map((id) => (
             <li key={id} className="rule-card" data-stored={id !== 'R3'}>
@@ -404,10 +490,13 @@ export default function App() {
         <p className="rules-essence">{t(UI.rulesEssence)}</p>
       </section>
 
+      <section className="chapter" aria-labelledby="roster-h">
+        {heading('roster-h', t(GUIDE.rosterHeading))}
+        <Roster lang={lang} engines={ALL_ENGINES.map((e) => e.meta)} />
+      </section>
+
       <section className="block journey-block" aria-labelledby="journey-h">
-        <h2 id="journey-h" tabIndex={-1}>
-          {t(UI.journeyHeading)}
-        </h2>
+        {heading('journey-h', t(UI.journeyHeading), true)}
         <p className="lede">{t(UI.journeyLede)}</p>
         <Journey
           lang={lang}
@@ -420,9 +509,329 @@ export default function App() {
         />
       </section>
 
+      <section className="lab-intro" aria-labelledby="lab-h">
+        {heading('lab-h', t(UI.labHeading))}
+        <p className="lede">{t(UI.labLede)}</p>
+      </section>
+
+      <div className="lab">
+        <nav className="stagebar" aria-label={t(UI.stagesLabel)}>
+          <ol>
+            {STEPS.map((s) => {
+              const sum = stageSummary(
+                deriveOutcome(rows, s.id, comparedIds),
+                compared.length,
+                ALL_ENGINES.length,
+              );
+              const split = sum.state === 'disagree';
+              const status =
+                sum.state === 'evaluating'
+                  ? t(UI.stagePending)
+                  : sum.state === 'agree-partial'
+                    ? t(UI.stageAgreePartial)
+                    : sum.state === 'agree'
+                      ? t(UI.stageAgree)
+                      : sum.outliers.length > 0
+                        ? sum.outliers
+                            .map(
+                              ([id, n]) =>
+                                `${ALL_ENGINES.find((e) => e.meta.id === id)!.meta.name}: ${fill(t(UI.stageSplit), n)}`,
+                            )
+                            .join(', ')
+                        : fill(t(UI.stageSplit), sum.clashes ?? 0);
+              return (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    aria-current={s.id === stepId ? 'step' : undefined}
+                    onClick={() => setStepId(s.id)}
+                  >
+                    <span className="sb-n">{s.id}</span>
+                    <span className="sb-body">
+                      <span className="sb-title">{t(s.title)}</span>
+                      <span className="sb-count" data-split={split} aria-hidden="true">
+                        {sum.state === 'evaluating' ? '…' : sum.clashes}
+                      </span>
+                      <span className="sb-status" data-split={split}>
+                        {status}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+
+        <main>
+          {(!regoReady && !failures.rego) || Object.keys(failures).length > 0 ? (
+            <div className="notices">
+              {!regoReady && !failures.rego && <p className="notice">{t(UI.regoLoading)}</p>}
+              {Object.keys(failures).length > 0 && (
+                <p className="notice failed" role="alert">
+                  {t(UI.engineFailed)}{' '}
+                  {Object.entries(failures).map(([id, message]) => (
+                    <span key={id}>
+                      {ALL_ENGINES.find((e) => e.meta.id === id)?.meta.name ?? id}: {message}
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
+          ) : null}
+
+          <section className="rule" aria-label={t(UI.stageAdds)}>
+            <span className="rule-id">{t(REQUIREMENTS[step.added].name)}</span>
+            <p className="rule-added">{t(REQUIREMENTS[step.added].label)}</p>
+            <p className="rule-pain">{t(step.pain)}</p>
+            {nextStep ? (
+              <button
+                type="button"
+                className="next-rule"
+                onClick={() => {
+                  setStepId(nextStep.id);
+                  // On the last stage this button is replaced by a line of text, which
+                  // would drop focus to the body. Keep it in the rule panel instead.
+                  if (nextStep.id === lastStep) {
+                    requestAnimationFrame(() => doneRef.current?.focus());
+                  }
+                }}
+              >
+                {fill(t(GUIDE.nextRule), t(REQUIREMENTS[nextStep.added].label))} →
+              </button>
+            ) : (
+              <p className="next-rule-done" tabIndex={-1} ref={doneRef}>
+                {t(GUIDE.allRules)}
+              </p>
+            )}
+          </section>
+
+          <section className="block" id="ask" aria-labelledby="ask-h">
+            <h2 id="ask-h" tabIndex={-1}>
+              {t(UI.askHeading)}
+            </h2>
+            <p className="question">
+              {/* The word order differs by language, so the sentence is a template whose
+                slots are the four fields of the request. */}
+              {t(UI.askSentence)
+                .split(/(%[sarh])/)
+                .map((part, i) =>
+                  part === '%s' ? (
+                    <Fragment key={i}>{select('subject', users)}</Fragment>
+                  ) : part === '%a' ? (
+                    <Fragment key={i}>{select('action', ACTIONS)}</Fragment>
+                  ) : part === '%r' ? (
+                    <Fragment key={i}>{select('resource', docs)}</Fragment>
+                  ) : part === '%h' ? (
+                    <Fragment key={i}>{hourField}</Fragment>
+                  ) : (
+                    part
+                  ),
+                )}
+            </p>
+            <DayChart
+              lang={lang}
+              engines={engines.map((e) => e.meta)}
+              results={results}
+              hour={hour}
+              onHour={setHour}
+              showHours={requirements.includes('R3')}
+            />
+            <p className="caption">{t(UI.askLede)}</p>
+
+            <div className="why">
+              <dl>
+                {engines.map((e) => {
+                  const r = results[e.meta.id]?.[hour];
+                  return (
+                    <div key={e.meta.id} data-odd={oddNow.has(e.meta.id)}>
+                      <dt>{e.meta.name}</dt>
+                      <dd>{r ? (r.error ?? t(r.reason)) : t(UI.evaluating)}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+              {splitNow && (
+                <aside className="redline">
+                  <p className="redline-head">{fill(t(UI.splitHere), hh(hour))}</p>
+                  <p>
+                    {engines
+                      .filter((e) => oddNow.has(e.meta.id))
+                      .flatMap((e) => {
+                        const s = e.project(SCENARIO, requirements, lang).support;
+                        const missing = requirements.find((rq) => s[rq]?.level === 'impossible');
+                        return missing
+                          ? [
+                              fill(
+                                t(UI.cannotExpress),
+                                e.meta.name,
+                                t(REQUIREMENTS[missing].label),
+                                t(s[missing].note),
+                              ),
+                            ]
+                          : [];
+                      })
+                      .join(' ') || t(UI.clashGeneric)}
+                  </p>
+                </aside>
+              )}
+            </div>
+          </section>
+
+          <section className="block" aria-labelledby="map-h">
+            <h2 id="map-h">{t(UI.mapHeading)}</h2>
+            <p className="lede">{fill(t(UI.mapLede), MAP_REQUESTS.length)}</p>
+            <p className="tally" data-tally={tally} aria-live="polite">
+              {tally === 'evaluating' ? (
+                t(UI.evaluating)
+              ) : tally === 'agree-partial' ? (
+                fill(
+                  t(UI.tallyCleanPartial),
+                  compared.length,
+                  ALL_ENGINES.length,
+                  MAP_REQUESTS.length,
+                )
+              ) : tally === 'agree' ? (
+                fill(t(UI.tallyClean), MAP_REQUESTS.length)
+              ) : (
+                <>
+                  <b>{clashCount}</b> {fill(t(UI.tallyClash), MAP_REQUESTS.length)}
+                </>
+              )}
+            </p>
+            <MapKey lang={lang} />
+            <RequestMap
+              lang={lang}
+              engines={compared.map((e) => e.meta)}
+              requests={MAP_REQUESTS}
+              outcome={outcome}
+              selected={selectedIndex}
+              onSelect={(i) => {
+                setReq(MAP_REQUESTS[i]);
+                // The answer is drawn above, so take focus there too. Scrolling alone left
+                // keyboard and screen-reader users inside the grid, away from what changed.
+                const askHeading = document.getElementById('ask-h');
+                askHeading?.focus({ preventScroll: true });
+                document.getElementById('ask')?.scrollIntoView({ block: 'start' });
+              }}
+            />
+          </section>
+
+          <section className="block" aria-labelledby="graph-h">
+            <h2 id="graph-h">{t(UI.graphHeading)}</h2>
+            <p className="lede">{t(UI.graphLede)}</p>
+            <div className="graphs">
+              {(['classic', 'conditions'] as const).map((variant) => {
+                const x = explain(variant);
+                const relation = actionToRelation(req.action);
+                return (
+                  <figure className="graph" key={variant}>
+                    <figcaption>
+                      <span className="graph-name">
+                        {t(variant === 'classic' ? UI.variantClassic : UI.variantConditions)}
+                      </span>
+                      <span className="graph-result" data-d={x.ok ? 'allow' : 'deny'}>
+                        {fill(t(x.ok ? UI.graphReached : UI.graphNotReached), relation)}
+                      </span>
+                    </figcaption>
+                    <RebacGraph
+                      tuples={x.tuples}
+                      path={x.path}
+                      label={t(UI.graphAlt)}
+                      conditionState={(tp) => {
+                        if (!tp.condition) return undefined;
+                        const holds = BUSINESS_HOURS.holds(req.context);
+                        return {
+                          holds,
+                          caption: fill(t(holds ? UI.conditionTrue : UI.conditionFalse), hh(hour)),
+                        };
+                      }}
+                    />
+                    <details className="trace">
+                      <summary>{t(UI.traceLabel)}</summary>
+                      <pre tabIndex={0}>{x.trace.join('\n')}</pre>
+                    </details>
+                  </figure>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="block" aria-labelledby="matrix-h">
+            <h2 id="matrix-h">{t(UI.matrixHeading)}</h2>
+            <p className="lede">{t(UI.matrixLede)}</p>
+            <div className="scroll-x" tabIndex={0} role="region" aria-labelledby="matrix-h">
+              <table className="express">
+                <thead>
+                  <tr>
+                    <td />
+                    {requirements.map((rq) => (
+                      <th scope="col" key={rq}>
+                        <span className="rule-id">{t(REQUIREMENTS[rq].name)}</span>
+                        <span className="express-rule">{t(REQUIREMENTS[rq].label)}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {projections.map(({ engine, projection }) => (
+                    <tr key={engine.id}>
+                      <th scope="row">{engine.name}</th>
+                      {requirements.map((rq) => {
+                        const s = projection.support[rq];
+                        return (
+                          <td key={rq} data-l={s.level}>
+                            <span className="rep">
+                              <i aria-hidden="true" />
+                              {t(repLabel[s.level])}
+                            </span>
+                            <span className="rep-note">{t(s.note)}</span>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="block" aria-labelledby="proj-h">
+            <h2 id="proj-h">{t(UI.projHeading)}</h2>
+            <p className="lede">{t(UI.projLede)}</p>
+            <SourceTabs lang={lang} items={projections} />
+          </section>
+
+          {/* Without the OPA module there is nothing to edit against; the notice above
+            already says why, so the section is left out rather than waiting forever. */}
+          {!failures.rego && (
+            <section className="block" aria-labelledby="edit-h">
+              {heading('edit-h', t(UI.editHeading))}
+              <p className="lede">{t(UI.editLede)}</p>
+              <RegoEditor
+                // Remount on a new stage, so an edit is not carried across to rules it was
+                // not written against. A language switch only changes the comments, so the
+                // editor keeps the edit and swaps in the translated text only if untouched.
+                key={stepId}
+                lang={lang}
+                initial={buildPolicy(requirements, lang)}
+                requests={MAP_REQUESTS}
+                shipped={regoReady ? rows[rowKey(stepId, 'rego')] : undefined}
+                evaluate={(policy) => decideAll(failOnError(regoEvaluator(SCENARIO, policy)))}
+              />
+            </section>
+          )}
+        </main>
+      </div>
+
+      <section className="chapter" aria-labelledby="take-h">
+        {heading('take-h', t(GUIDE.takeHeading))}
+        <Takeaways lang={lang} facts={takeaways} />
+      </section>
+
       <section className="cases-block" aria-labelledby="cases-h">
-        <h2 id="cases-h">{t(UI.casesHeading)}</h2>
-        <p className="lede">{t(UI.casesLede)}</p>
+        {heading('cases-h', t(UI.casesHeading))}
+        <p className="lede">{fill(t(UI.casesLede), chapterNo('journey-h'))}</p>
         <Cases
           lang={lang}
           cases={CASES}
@@ -437,298 +846,11 @@ export default function App() {
         />
       </section>
 
-      <section className="lab-intro" aria-labelledby="lab-h">
-        <h2 id="lab-h">{t(UI.labHeading)}</h2>
-        <p className="lede">{t(UI.labLede)}</p>
+      <section className="chapter" aria-labelledby="gloss-h">
+        {heading('gloss-h', t(GUIDE.glossHeading))}
+        <p className="lede">{t(GUIDE.glossLede)}</p>
+        <Glossary lang={lang} />
       </section>
-
-      <nav className="stagebar" aria-label={t(UI.stagesLabel)}>
-        <ol>
-          {STEPS.map((s) => {
-            const sum = stageSummary(
-              deriveOutcome(rows, s.id, comparedIds),
-              compared.length,
-              ALL_ENGINES.length,
-            );
-            const split = sum.state === 'disagree';
-            const status =
-              sum.state === 'evaluating'
-                ? t(UI.stagePending)
-                : sum.state === 'agree-partial'
-                  ? t(UI.stageAgreePartial)
-                  : sum.state === 'agree'
-                    ? t(UI.stageAgree)
-                    : sum.outliers.length > 0
-                      ? sum.outliers
-                          .map(
-                            ([id, n]) =>
-                              `${ALL_ENGINES.find((e) => e.meta.id === id)!.meta.name}: ${fill(t(UI.stageSplit), n)}`,
-                          )
-                          .join(', ')
-                      : fill(t(UI.stageSplit), sum.clashes ?? 0);
-            return (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  aria-current={s.id === stepId ? 'step' : undefined}
-                  onClick={() => setStepId(s.id)}
-                >
-                  <span className="sb-n">{s.id}</span>
-                  <span className="sb-body">
-                    <span className="sb-title">{t(s.title)}</span>
-                    <span className="sb-count" data-split={split} aria-hidden="true">
-                      {sum.state === 'evaluating' ? '…' : sum.clashes}
-                    </span>
-                    <span className="sb-status" data-split={split}>
-                      {status}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      <main>
-        {(!regoReady && !failures.rego) || Object.keys(failures).length > 0 ? (
-          <div className="notices">
-            {!regoReady && !failures.rego && <p className="notice">{t(UI.regoLoading)}</p>}
-            {Object.keys(failures).length > 0 && (
-              <p className="notice failed" role="alert">
-                {t(UI.engineFailed)}{' '}
-                {Object.entries(failures).map(([id, message]) => (
-                  <span key={id}>
-                    {ALL_ENGINES.find((e) => e.meta.id === id)?.meta.name ?? id}: {message}
-                  </span>
-                ))}
-              </p>
-            )}
-          </div>
-        ) : null}
-
-        <section className="rule" aria-label={t(UI.stageAdds)}>
-          <span className="rule-id">{t(REQUIREMENTS[step.added].name)}</span>
-          <p className="rule-added">{t(REQUIREMENTS[step.added].label)}</p>
-          <p className="rule-pain">{t(step.pain)}</p>
-        </section>
-
-        <section className="block" id="ask" aria-labelledby="ask-h">
-          <h2 id="ask-h" tabIndex={-1}>
-            {t(UI.askHeading)}
-          </h2>
-          <p className="question">
-            {/* The word order differs by language, so the sentence is a template whose
-                slots are the four fields of the request. */}
-            {t(UI.askSentence)
-              .split(/(%[sarh])/)
-              .map((part, i) =>
-                part === '%s' ? (
-                  <Fragment key={i}>{select('subject', users)}</Fragment>
-                ) : part === '%a' ? (
-                  <Fragment key={i}>{select('action', ACTIONS)}</Fragment>
-                ) : part === '%r' ? (
-                  <Fragment key={i}>{select('resource', docs)}</Fragment>
-                ) : part === '%h' ? (
-                  <Fragment key={i}>{hourField}</Fragment>
-                ) : (
-                  part
-                ),
-              )}
-          </p>
-          <DayChart
-            lang={lang}
-            engines={engines.map((e) => e.meta)}
-            results={results}
-            hour={hour}
-            onHour={setHour}
-            showHours={requirements.includes('R3')}
-          />
-          <p className="caption">{t(UI.askLede)}</p>
-
-          <div className="why">
-            <dl>
-              {engines.map((e) => {
-                const r = results[e.meta.id]?.[hour];
-                return (
-                  <div key={e.meta.id} data-odd={oddNow.has(e.meta.id)}>
-                    <dt>{e.meta.name}</dt>
-                    <dd>{r ? (r.error ?? t(r.reason)) : t(UI.evaluating)}</dd>
-                  </div>
-                );
-              })}
-            </dl>
-            {splitNow && (
-              <aside className="redline">
-                <p className="redline-head">{fill(t(UI.splitHere), hh(hour))}</p>
-                <p>
-                  {engines
-                    .filter((e) => oddNow.has(e.meta.id))
-                    .flatMap((e) => {
-                      const s = e.project(SCENARIO, requirements, lang).support;
-                      const missing = requirements.find((rq) => s[rq]?.level === 'impossible');
-                      return missing
-                        ? [
-                            fill(
-                              t(UI.cannotExpress),
-                              e.meta.name,
-                              t(REQUIREMENTS[missing].label),
-                              t(s[missing].note),
-                            ),
-                          ]
-                        : [];
-                    })
-                    .join(' ') || t(UI.clashGeneric)}
-                </p>
-              </aside>
-            )}
-          </div>
-        </section>
-
-        <section className="block" aria-labelledby="map-h">
-          <h2 id="map-h">{t(UI.mapHeading)}</h2>
-          <p className="lede">{fill(t(UI.mapLede), MAP_REQUESTS.length)}</p>
-          <p className="tally" data-tally={tally} aria-live="polite">
-            {tally === 'evaluating' ? (
-              t(UI.evaluating)
-            ) : tally === 'agree-partial' ? (
-              fill(
-                t(UI.tallyCleanPartial),
-                compared.length,
-                ALL_ENGINES.length,
-                MAP_REQUESTS.length,
-              )
-            ) : tally === 'agree' ? (
-              fill(t(UI.tallyClean), MAP_REQUESTS.length)
-            ) : (
-              <>
-                <b>{clashCount}</b> {fill(t(UI.tallyClash), MAP_REQUESTS.length)}
-              </>
-            )}
-          </p>
-          <MapKey lang={lang} />
-          <RequestMap
-            lang={lang}
-            engines={compared.map((e) => e.meta)}
-            requests={MAP_REQUESTS}
-            outcome={outcome}
-            selected={selectedIndex}
-            onSelect={(i) => {
-              setReq(MAP_REQUESTS[i]);
-              // The answer is drawn above, so take focus there too. Scrolling alone left
-              // keyboard and screen-reader users inside the grid, away from what changed.
-              const heading = document.getElementById('ask-h');
-              heading?.focus({ preventScroll: true });
-              document.getElementById('ask')?.scrollIntoView({ block: 'start' });
-            }}
-          />
-        </section>
-
-        <section className="block" aria-labelledby="graph-h">
-          <h2 id="graph-h">{t(UI.graphHeading)}</h2>
-          <p className="lede">{t(UI.graphLede)}</p>
-          <div className="graphs">
-            {(['classic', 'conditions'] as const).map((variant) => {
-              const x = explain(variant);
-              const relation = actionToRelation(req.action);
-              return (
-                <figure className="graph" key={variant}>
-                  <figcaption>
-                    <span className="graph-name">
-                      {t(variant === 'classic' ? UI.variantClassic : UI.variantConditions)}
-                    </span>
-                    <span className="graph-result" data-d={x.ok ? 'allow' : 'deny'}>
-                      {fill(t(x.ok ? UI.graphReached : UI.graphNotReached), relation)}
-                    </span>
-                  </figcaption>
-                  <RebacGraph
-                    tuples={x.tuples}
-                    path={x.path}
-                    label={t(UI.graphAlt)}
-                    conditionState={(tp) => {
-                      if (!tp.condition) return undefined;
-                      const holds = BUSINESS_HOURS.holds(req.context);
-                      return {
-                        holds,
-                        caption: fill(t(holds ? UI.conditionTrue : UI.conditionFalse), hh(hour)),
-                      };
-                    }}
-                  />
-                  <details className="trace">
-                    <summary>{t(UI.traceLabel)}</summary>
-                    <pre tabIndex={0}>{x.trace.join('\n')}</pre>
-                  </details>
-                </figure>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="block" aria-labelledby="matrix-h">
-          <h2 id="matrix-h">{t(UI.matrixHeading)}</h2>
-          <p className="lede">{t(UI.matrixLede)}</p>
-          <div className="scroll-x" tabIndex={0} role="region" aria-labelledby="matrix-h">
-            <table className="express">
-              <thead>
-                <tr>
-                  <td />
-                  {requirements.map((rq) => (
-                    <th scope="col" key={rq}>
-                      <span className="rule-id">{t(REQUIREMENTS[rq].name)}</span>
-                      <span className="express-rule">{t(REQUIREMENTS[rq].label)}</span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {projections.map(({ engine, projection }) => (
-                  <tr key={engine.id}>
-                    <th scope="row">{engine.name}</th>
-                    {requirements.map((rq) => {
-                      const s = projection.support[rq];
-                      return (
-                        <td key={rq} data-l={s.level}>
-                          <span className="rep">
-                            <i aria-hidden="true" />
-                            {t(repLabel[s.level])}
-                          </span>
-                          <span className="rep-note">{t(s.note)}</span>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="block" aria-labelledby="proj-h">
-          <h2 id="proj-h">{t(UI.projHeading)}</h2>
-          <p className="lede">{t(UI.projLede)}</p>
-          <SourceTabs lang={lang} items={projections} />
-        </section>
-
-        {/* Without the OPA module there is nothing to edit against; the notice above
-            already says why, so the section is left out rather than waiting forever. */}
-        {!failures.rego && (
-          <section className="block" aria-labelledby="edit-h">
-            <h2 id="edit-h">{t(UI.editHeading)}</h2>
-            <p className="lede">{t(UI.editLede)}</p>
-            <RegoEditor
-              // Remount on a new stage, so an edit is not carried across to rules it was
-              // not written against. A language switch only changes the comments, so the
-              // editor keeps the edit and swaps in the translated text only if untouched.
-              key={stepId}
-              lang={lang}
-              initial={buildPolicy(requirements, lang)}
-              requests={MAP_REQUESTS}
-              shipped={regoReady ? rows[rowKey(stepId, 'rego')] : undefined}
-              evaluate={(policy) => decideAll(failOnError(regoEvaluator(SCENARIO, policy)))}
-            />
-          </section>
-        )}
-      </main>
 
       <footer className="foot">
         <div className="foot-inner">
