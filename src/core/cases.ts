@@ -35,7 +35,7 @@ export const CASES: Case[] = [
     },
     problem: {
       en: 'Drive, Calendar, Photos, YouTube, Maps and Cloud all need sharing that behaves the same way, checked in milliseconds, and never showing a file to someone who was just removed.',
-      ja: 'Drive、Calendar、Photos、YouTube、Maps、Cloud のすべてで同じ振る舞いの共有を、数ミリ秒で、しかも「直前に外された人」に見せることなく判定したい。',
+      ja: 'Drive、Calendar、Photos、YouTube、Maps、Cloud の共有を同じ仕組みで、数ミリ秒で判定したい。共有から外されたばかりの人に見せてはいけない。',
     },
     snippet: [
       '// user 10 owns readme',
@@ -50,7 +50,7 @@ export const CASES: Case[] = [
       '}',
     ].join('\n'),
     how: {
-      en: 'Permissions are stored as relationship tuples, and a check is a graph search. The tuple_to_userset rule is this page’s folder-admin rule exactly: follow the document’s parent and ask the same question of the folder.',
+      en: 'Permissions are stored as relationship tuples, and a check is a graph search. The tuple_to_userset rule is this page’s folder-admin rule: follow the document’s parent and ask the same question of the folder.',
       ja: '権限は関係タプルとして保存し、check はグラフ探索になる。tuple_to_userset の規則がこのページの「フォルダ管理者」のルールそのもので、document の parent を辿ってフォルダに同じ問いを投げる。',
     },
     fact: {
@@ -246,8 +246,8 @@ export const CASES: Case[] = [
       '}',
     ].join('\n'),
     how: {
-      en: 'Because input is arbitrary JSON, the same language judges an API call, a Kafka topic or a Kubernetes manifest. That breadth is why the Rego projection here reads like a general program.',
-      ja: 'input が任意の JSON なので、同じ言語で API 呼び出しも Kafka のトピックも Kubernetes のマニフェストも判定できる。このページの Rego の射影が汎用プログラムのように見えるのはこの広さゆえ。',
+      en: 'Because input is arbitrary JSON, the same language judges an API call, a Kafka topic or a Kubernetes manifest. That is why the Rego policy on this page reads like a general program.',
+      ja: 'input が任意の JSON なので、同じ言語で API 呼び出しも Kafka のトピックも Kubernetes のマニフェストも判定できる。このページの Rego ポリシーが汎用プログラムのように見えるのはこのためである。',
     },
     fact: {
       en: 'OPA’s self-reported adopters include Goldman Sachs and Capital One for Kubernetes admission, and Netflix for access control across microservices.',
@@ -303,7 +303,7 @@ export const CASES: Case[] = [
     engines: [],
     rule: 'default',
     title: {
-      en: 'What a missing check costs: 800 million documents behind a number in a URL',
+      en: 'No check at all: 800 million documents behind a number in a URL',
       ja: 'チェックが無いと何が起きるか: URL の番号を変えるだけで 8億件の書類',
     },
     problem: {
@@ -312,7 +312,7 @@ export const CASES: Case[] = [
     },
     how: {
       en: 'Every engine on this page answers Carol’s delete request with deny, because nothing grants it. An authorization layer is what makes “nothing says yes” the default answer.',
-      ja: 'このページのエンジンは、Carol の削除要求にすべて deny を返す。許可する規則が何もないからである。「誰も許可していなければ拒否」を既定にするのが認可レイヤーの役目である。',
+      ja: 'このページのエンジンは、Carol の削除要求にすべて拒否を返す。許可する規則が何もないからである。「誰も許可していなければ拒否」を既定にするのが認可レイヤーの役目である。',
     },
     fact: {
       en: 'The SEC settled with the company in June 2021 for a $487,616 penalty. Broken access control has been #1 in the OWASP Top 10 since the 2021 edition, and still is in 2025.',

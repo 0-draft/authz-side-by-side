@@ -147,6 +147,8 @@ function Stage({
           ? 'loaded'
           : 'all';
   let summary = '';
+  // Japanese sentences end in 。 and run on without a space.
+  const gap = lang === 'ja' ? '' : ' ';
   if (split.state === 'agree') {
     const d = word(split.decision);
     summary =
@@ -163,10 +165,10 @@ function Stage({
       oddLanes.map((l) => l.meta.name).join(', '),
       word(split.decision),
     );
-    if (blamesHour) summary += ' ' + fill(t(UI.journeyDropped), hh(req.context.hour));
+    if (blamesHour) summary += gap + fill(t(UI.journeyDropped), hh(req.context.hour));
   }
   if (split.state !== 'pending' && failed.length > 0) {
-    summary += ' ' + fill(t(UI.journeyFailed), failed.map((l) => l.meta.name).join(', '));
+    summary += gap + fill(t(UI.journeyFailed), failed.map((l) => l.meta.name).join(', '));
   }
   summary = summary.trim();
   const said = shown('verdict') ? summary : '';

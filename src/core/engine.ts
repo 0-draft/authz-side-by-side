@@ -49,8 +49,6 @@ export interface EngineMeta {
   name: string;
   /** The paradigm of its language or model. */
   paradigm: L;
-  /** Year of introduction, used to order the engines historically. */
-  year: number;
   origin: string;
   tagline: L;
 }
