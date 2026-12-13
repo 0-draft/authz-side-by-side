@@ -81,6 +81,8 @@ export function RegoEditor({ lang, initial, requests, shipped, evaluate }: Props
         value={code}
         onChange={(e) => setCode(e.target.value)}
         spellCheck={false}
+        // Code keeps its lines; a wrapped `== input.subject` reads as a different line.
+        wrap="off"
         autoCapitalize="off"
         autoComplete="off"
         rows={Math.min(24, initial.split('\n').length + 2)}

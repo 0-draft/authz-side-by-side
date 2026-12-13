@@ -92,11 +92,11 @@ export interface Step {
 export const STEPS: Step[] = [
   {
     id: 1,
-    title: { en: 'A plain if statement', ja: '素朴な if 文' },
+    title: { en: 'One stored relationship', ja: '保存された関係1つ' },
     added: 'R1',
     pain: {
-      en: 'One comparison is enough. No policy engine is needed yet.',
-      ja: '比較1つで表現できる。この段階ではポリシーエンジンを必要としない。',
+      en: 'In plain code this is a single comparison against the stored owner.',
+      ja: '普通のコードなら、保存された所有者との比較1つで書ける。',
     },
     requirements: ['R1'],
   },
@@ -112,17 +112,17 @@ export const STEPS: Step[] = [
   },
   {
     id: 3,
-    title: { en: 'Context enters the decision', ja: 'context が判断に加わる' },
+    title: { en: 'The time of the request matters', ja: 'リクエストの時刻が効く' },
     added: 'R3',
     pain: {
-      en: 'Who is acting on what is no longer sufficient: the circumstances of the request itself now affect the decision.',
-      ja: '「誰が何に」だけでは判断できず、リクエスト時の状況が結論を左右する。',
+      en: 'Now the time of the request matters too, and it is stored nowhere.',
+      ja: 'リクエストの時刻も答えを左右するようになる。時刻はどこにも保存されていない。',
     },
     requirements: ['R1', 'R2', 'R3'],
   },
   {
     id: 4,
-    title: { en: 'Resource attributes enter', ja: 'リソース属性が加わる' },
+    title: { en: 'A flag on the document matters', ja: '文書のフラグが効く' },
     added: 'R4',
     pain: {
       en: 'A flag on the resource itself now takes part in the decision.',

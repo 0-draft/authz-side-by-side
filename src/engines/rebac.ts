@@ -251,6 +251,8 @@ function union(
   object: string,
   path: Tuple[],
   depth: number,
+  /** True for one side of an `and`, where a rewrite is a requirement, not an alternative. */
+  inAnd = false,
 ): boolean {
   const indent = '  '.repeat(depth);
   for (const rule of rules) {
@@ -269,7 +271,11 @@ function union(
         return true;
       }
     } else if (rule.kind === 'computed') {
-      w.trace.push(`${indent}  every ${rule.relation} is also ${relation}: try ${rule.relation}`);
+      w.trace.push(
+        inAnd
+          ? `${indent}  also needs ${rule.relation}`
+          : `${indent}  ${relation} holds if ${rule.relation} holds`,
+      );
       if (check(w, user, rule.relation, object, path, depth + 1)) return true;
     } else if (rule.kind === 'intersection') {
       // The path is kept only if every part holds, so a grant the condition then vetoes
@@ -277,7 +283,18 @@ function union(
       const found: Tuple[] = [];
       const all = rule.children.every((child, i) => {
         w.trace.push(`${indent}  both must hold, part ${i + 1} of ${rule.children.length}`);
-        return union(w, child, user, relation, object, found, depth + 1);
+        // A later part with a single rewrite is a plain extra requirement; a part with
+        // several rewrites still reads as alternatives.
+        return union(
+          w,
+          child,
+          user,
+          relation,
+          object,
+          found,
+          depth + 1,
+          i > 0 && child.length === 1,
+        );
       });
       if (all) {
         path.push(...found);
@@ -439,8 +456,8 @@ const CONDITIONS_SUPPORT: Record<string, RequirementSupport> = {
     // That cost is what keeps this from being rated native beside Cedar and Rego.
     level: 'awkward',
     note: {
-      en: 'Conditions are built in, and check() takes the request context as a fourth argument. But a condition can only be attached to a tuple, and the business-hours rule is about the request rather than any relationship. So in this page’s model each document gets one extra tuple, “every user is within_hours of this document”, whose only job is to carry business_hours. Editing then needs both the ownership or admin relationship and that tuple, and the extra tuples grow with the documents.',
-      ja: 'condition は言語に組み込まれており、check() はリクエストの context を第4引数として受け取る。ただし condition はタプルにしか付けられず、営業時間のルールはどの関係でもなくリクエストについての要件である。そのためこのページのモデルでは、document ごとに「全ユーザーがこの文書の within_hours である」というタプルを1本ずつ足し、business_hours を運ばせている。編集には所有者または管理者の関係とこのタプルの両方が要り、追加タプルは文書の数だけ増える。',
+      en: 'A condition can only hang on a tuple, and the business-hours rule is not about any relationship. So in this page’s model every document gets one extra tuple whose only job is to carry the hours check, and editing needs both the usual grant and that tuple.',
+      ja: 'condition はタプルにしか付けられないが、営業時間のルールはどの関係の話でもない。そのためこのページのモデルでは、時刻の判定を運ぶためだけのタプルを文書ごとに1本足し、編集にはいつもの付与とこのタプルの両方を求めている。',
     },
   },
 };
@@ -552,7 +569,7 @@ function projectRebac(
         note:
           variant === 'classic'
             ? {
-                en: 'The classic model defines relations and nothing else, with no place for a condition. Present-day OpenFGA can attach one with a condition block — the next engine does that — so what is demonstrated here is the original gap, not a limitation of the product today.',
+                en: 'The classic model defines relations and nothing else, with no place for a condition. Present-day OpenFGA can attach one with a condition block, which the next engine uses, so this shows the original gap, not a limit of the product today.',
                 ja: '古典的なモデルは関係の定義のみで構成され、条件を書く場所が無い。現在の OpenFGA は condition ブロックで条件を付与でき、次のエンジンがそれを行う。ここで示しているのは当時の欠落であって現行製品の制約ではない。',
               }
             : !requirements.includes('R3')

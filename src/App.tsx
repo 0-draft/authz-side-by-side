@@ -741,6 +741,7 @@ export default function App() {
                   document.getElementById('ask')?.scrollIntoView({ block: 'start' });
                 }}
               />
+              <p className="scroll-hint">{t(UI.scrollHintMap)}</p>
             </details>
           </section>
 
