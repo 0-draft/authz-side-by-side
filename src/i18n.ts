@@ -187,8 +187,8 @@ export const UI = {
     ja: 'たとえば、2つの edit ルールにある 18 を両方とも 20 に変えると、どのリクエストの判定が変わるかが分かる。片方だけ変えると、そのルールが扱うリクエストだけが変わる。72 通りの時刻は 08・09・17・18 時だけなので、変化は 18:00 に現れる。',
   },
   editTryLater: {
-    en: 'The rules at this stage do not read the clock yet. From stage 3 there is an exercise here: changing the closing hour.',
-    ja: 'このステージのルールはまだ時刻を読まない。ステージ3からは、ここで閉店時刻を変える演習ができる。',
+    en: 'The rules at this stage do not read the clock yet. From stage 3 there is an exercise here: changing when business hours end.',
+    ja: 'このステージのルールはまだ時刻を読まない。ステージ3からは、ここで営業時間の終了時刻を変える演習ができる。',
   },
   labNext: {
     en: 'Go to stage %1 and read this chapter again ↑',
