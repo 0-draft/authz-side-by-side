@@ -55,18 +55,32 @@ export async function ensureRegoLoaded(baseUrl = import.meta.env?.BASE_URL ?? '.
     if (typeof globalThis.Go === 'undefined') {
       await loadScript(`${baseUrl}wasm_exec.js`);
     }
-    const go = new globalThis.Go!();
-    const response = await fetch(`${baseUrl}rego.wasm`);
-    if (!response.ok) {
-      throw new Error(`fetching the rego wasm module failed with ${response.status}`);
+    const compile = async () => {
+      const go = new globalThis.Go!();
+      const response = await fetch(`${baseUrl}rego.wasm`);
+      if (!response.ok) {
+        throw new Error(`fetching the rego wasm module failed with ${response.status}`);
+      }
+      // instantiateStreaming rejects unless the response is application/wasm, and plenty
+      // of static hosts serve .wasm as application/octet-stream. Fall back rather than
+      // losing the engine to a header.
+      const { instance } = response.headers.get('content-type')?.includes('application/wasm')
+        ? await WebAssembly.instantiateStreaming(response, go.importObject)
+        : await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);
+      return { go, instance };
+    };
+    // The module is 8 MB over the network, and a dropped connection mid-download
+    // ("Response body loading was aborted") took Rego out of every comparison until a
+    // reload. One retry after a short pause covers a transient drop; a real failure
+    // still surfaces.
+    let compiled: Awaited<ReturnType<typeof compile>>;
+    try {
+      compiled = await compile();
+    } catch {
+      await new Promise((r) => setTimeout(r, 1000));
+      compiled = await compile();
     }
-    // instantiateStreaming rejects unless the response is application/wasm, and plenty
-    // of static hosts serve .wasm as application/octet-stream. Fall back rather than
-    // losing the engine to a header.
-    const { instance } = response.headers.get('content-type')?.includes('application/wasm')
-      ? await WebAssembly.instantiateStreaming(response, go.importObject)
-      : await WebAssembly.instantiate(await response.arrayBuffer(), go.importObject);
-    void go.run(instance); // it parks on select{}, so it is never awaited
+    void compiled.go.run(compiled.instance); // it parks on select{}, so it is never awaited
 
     // Wait for main() to register its functions on globalThis. This took 108ms on the
     // machine it was written on, but the budget is generous on purpose: a phone that is
