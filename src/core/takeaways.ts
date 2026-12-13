@@ -9,7 +9,7 @@ export function awkwardIds(
   return rules.filter((id) => support[id]?.level === 'awkward');
 }
 
-/** "Casbin (Owner, Office hours)", or null when the engine declared nothing forced. */
+/** "Casbin (Owner, Business hours)", or null when the engine declared nothing forced. */
 export function awkwardLabel(lang: Lang, name: string, ids: string[]): string | null {
   if (ids.length === 0) return null;
   const sep = lang === 'ja' ? '、' : ', ';

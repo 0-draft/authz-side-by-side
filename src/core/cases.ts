@@ -50,8 +50,8 @@ export const CASES: Case[] = [
       '}',
     ].join('\n'),
     how: {
-      en: 'Permissions are stored as relationship tuples, and a check is a graph search. The tuple_to_userset rule is this page’s folder-admin rule: follow the document’s parent and ask the same question of the folder.',
-      ja: '権限は関係タプルとして保存し、check はグラフ探索になる。tuple_to_userset の規則がこのページの「フォルダ管理者」のルールそのもので、document の parent を辿ってフォルダに同じ問いを投げる。',
+      en: 'Permissions are stored as relationship tuples, and a check is a graph search. Its “follow the parent” rule (tuple_to_userset) is this page’s folder-admin rule: follow the document’s parent and ask the same question of the folder.',
+      ja: '権限は関係タプルとして保存し、check はグラフ探索になる。「親を辿る」規則 (tuple_to_userset) がこのページの「フォルダ管理者」のルールそのもので、document の parent を辿ってフォルダに同じ問いを投げる。',
     },
     fact: {
       en: 'From the 2019 paper: more than 2 trillion tuples, a peak of about 4.2 million checks per second (sampled in December 2018), 95th-percentile latency under 10 ms, and over 99.999% availability across the previous three years.',
@@ -75,8 +75,8 @@ export const CASES: Case[] = [
       ja: '関係だけでは新しいサーバーが締め出された。だから condition を足した',
     },
     problem: {
-      en: 'Netflix application identities are attribute based: account, region, stack. Modelled purely as relationships, a new autoscaling group that had not yet been written into SpiceDB had no access its members needed.',
-      ja: 'Netflix のアプリケーション ID は account、region、stack といった属性で決まる。純粋に関係だけで表すと、まだ SpiceDB に書き込まれていない新しい autoscaling group は、必要なアクセスを持てなかった。',
+      en: 'Netflix application identities are attribute based: account, region, stack. Modelled purely as relationships, a newly started group of servers (an autoscaling group) that had not yet been written into SpiceDB had no access its members needed.',
+      ja: 'Netflix のアプリケーション ID は account、region、stack といった属性で決まる。純粋に関係だけで表すと、まだ SpiceDB に書き込まれていない、新しく起動したサーバー群 (autoscaling group) は、必要なアクセスを持てなかった。',
     },
     snippet: [
       'definition movie {',
@@ -87,8 +87,8 @@ export const CASES: Case[] = [
       '// must each be in the expected list',
     ].join('\n'),
     how: {
-      en: 'The relationship still names who may replicate; a caveat checks the request’s attributes at check time. That is the ReBAC + Conditions engine on this page, and the reason classic ReBAC drops out at stage 3.',
-      ja: '誰が replicate できるかは関係が決め、caveat が check 時にリクエストの属性を判定する。このページの ReBAC + Conditions そのもので、古典的な ReBAC がステージ3で脱落する理由でもある。',
+      en: 'The relationship still names who may replicate; a caveat (SpiceDB’s name for a condition) checks the request’s attributes at check time. That is the ReBAC + Conditions engine on this page, and the reason classic ReBAC drops out at stage 3.',
+      ja: '誰が replicate できるかは関係が決め、caveat (SpiceDB での condition の呼び名) が check 時にリクエストの属性を判定する。このページの ReBAC + Conditions そのもので、古典的な ReBAC がステージ3で脱落する理由でもある。',
     },
     fact: {
       en: 'Caveats shipped in SpiceDB as experimental in v1.14.0 (November 2022) and became generally available in v1.17.0 (March 2023). OpenFGA turned its equivalent, conditional tuples, on by default in v1.4.0 (December 2023).',
@@ -175,7 +175,7 @@ export const CASES: Case[] = [
     ].join('\n'),
     how: {
       en: 'A Zanzibar-style central check, called from the data services. Reading a listing’s location is allowed to its owner, or to the guest of a reservation on it: the check follows listing → reservation → guest, the same kind of walk as the folder-admin rule’s document → folder → admin.',
-      ja: 'データサービスから呼ぶ Zanzibar 型の集中 check。物件の所在地を読めるのはオーナーか、その物件の予約のゲストである。check は物件 → 予約 → ゲストと辿り、「フォルダ管理者」のルールの document → folder → admin と同じ種類の探索になる。',
+      ja: 'データサービスから、Zanzibar 型の集中した check を呼んでいる。物件の所在地を読めるのはオーナーか、その物件の予約のゲストである。check は物件 → 予約 → ゲストと辿り、「フォルダ管理者」のルールの document → folder → admin と同じ種類の探索になる。',
     },
     fact: {
       en: 'From 0 in March 2020 to 850k entities checked per second in March 2021, with 99.999% availability and 12 ms latency at the 99th percentile.',
@@ -209,8 +209,8 @@ export const CASES: Case[] = [
     snippet:
       "resource.paymentType == 'credit card'\n  && actor.location == resource.paymentLocation",
     how: {
-      en: 'Conditions in CEL over attributes of the actor and the resource. The public-document rule on this page is the simplest case of the same thing: a flag on the document, isPublic, decides the answer.',
-      ja: 'actor と resource の属性に対する CEL の条件式。このページの「公開」のルールはその最も単純な例で、document の属性 isPublic が答えを決める。',
+      en: 'Conditions written in CEL, a small expression language, over attributes of the actor and the resource. The public-document rule on this page is the simplest case of the same thing: a flag on the document, isPublic, decides the answer.',
+      ja: 'actor と resource の属性に対する条件式を、小さな式言語 CEL で書いている。このページの「公開」のルールはその最も単純な例で、document の属性 isPublic が答えを決める。',
     },
     fact: {
       en: 'Adopted by 70 Uber services (July 2023).',
@@ -273,8 +273,8 @@ export const CASES: Case[] = [
       ja: 'ロールを表で持つ: 誰がどのアプリを sync できるか',
     },
     problem: {
-      en: 'A deployment tool needs SSO teams mapped to roles, and roles mapped to actions on projects, editable by operators as plain configuration.',
-      ja: 'デプロイツールでは SSO のチームをロールに、ロールをプロジェクトへの操作に対応づけ、それを運用者が設定ファイルとして編集できる必要がある。',
+      en: 'A deployment tool needs teams from the company’s single sign-on (SSO) mapped to roles, and roles mapped to actions on projects, editable by operators as plain configuration.',
+      ja: 'デプロイツールでは、シングルサインオン (SSO) のチームをロールに、ロールをプロジェクトへの操作に対応づけ、それを運用者が設定ファイルとして編集できる必要がある。',
     },
     snippet: [
       'p, my-org:team-alpha, applications, sync, my-project/*, allow',

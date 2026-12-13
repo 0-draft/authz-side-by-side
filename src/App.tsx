@@ -1,3 +1,4 @@
+import { STAGE_QUESTION } from './core/stageQuestion';
 import { withCode } from './components/icons';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ACTIONS, DEFAULT_SCENARIO, REQUIREMENTS, STEPS, enumerateRequests } from './core/scenario';
@@ -124,6 +125,9 @@ export default function App() {
   const [reached, setReached] = useState(1);
   const goStage = (id: number) => {
     setStepId(id);
+    // Open the stage on a question its new rule changes, so the rule is seen at work.
+    const added = STEPS.find((s) => s.id === id)?.added;
+    if (added && STAGE_QUESTION[added]) setReq(STAGE_QUESTION[added]);
     setReached((r) => Math.max(r, id));
   };
   const [regoReady, setRegoReady] = useState(false);
@@ -745,7 +749,11 @@ export default function App() {
               {labPart(3)}
               {t(UI.graphHeading)}
             </h2>
-            <p className="lede">{t(UI.graphLede)}</p>
+            <p className="lede">
+              {t(UI.graphLede)}
+              {lang === 'ja' ? '' : ' '}
+              {t(requirements.includes('R3') ? UI.graphLedeHours : UI.graphLedeBefore)}
+            </p>
             <div className="graphs">
               {(['classic', 'conditions'] as const).map((variant) => {
                 const x = explain(variant);
@@ -839,6 +847,7 @@ export default function App() {
                 </tbody>
               </table>
             </div>
+            <p className="scroll-hint">{t(UI.scrollHintTable)}</p>
           </section>
 
           <section className="block" aria-labelledby="proj-h">

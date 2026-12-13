@@ -59,7 +59,7 @@ export const REQUIREMENTS: Record<string, Requirement> = {
   },
   R3: {
     id: 'R3',
-    name: { en: 'Office hours', ja: '営業時間' },
+    name: { en: 'Business hours', ja: '営業時間' },
     label: {
       en: 'Editing is only allowed during business hours (09:00-17:59)',
       ja: '編集は営業時間 (9:00-17:59) のみ許可する',
@@ -126,7 +126,7 @@ export const STEPS: Step[] = [
     added: 'R4',
     pain: {
       en: 'A flag on the resource itself now takes part in the decision.',
-      ja: 'リソース側の属性そのものが判断に関与する。',
+      ja: '文書についたフラグが答えを左右するようになる。',
     },
     requirements: ['R1', 'R2', 'R3', 'R4'],
   },

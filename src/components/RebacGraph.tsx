@@ -114,9 +114,12 @@ export function RebacGraph({ tuples, path, label, conditionState }: Props) {
     // Walk along the curve from its middle until the label lands somewhere free, then
     // nudge it down a line at a time if it still collides.
     const w = t.relation.length * CHAR_W + 8;
+    // A gap is kept around every label, so two labels never read as one.
+    const GAP = 12;
     const free = (x: number, y: number) =>
       !placed.some(
-        (r) => x - w / 2 < r.x1 && x + w / 2 > r.x0 && y - LINE_H + 2 < r.y1 && y + 2 > r.y0,
+        (r) =>
+          x - w / 2 - GAP < r.x1 && x + w / 2 + GAP > r.x0 && y - LINE_H + 2 < r.y1 && y + 2 > r.y0,
       );
     const group = `${t.user}|${t.relation}`;
     const shared = (fan.get(group) ?? 1) > 1;
@@ -134,8 +137,11 @@ export function RebacGraph({ tuples, path, label, conditionState }: Props) {
           }
         }
       }
-      let ly = spot.y - 4;
-      for (let guard = 0; guard < 6 && !free(spot.x, ly); guard++) ly += LINE_H;
+      // Nudge a line up or down, nearest first, so a label stays beside its own edge
+      // rather than drifting into the next row.
+      const base = spot.y - 4;
+      const k = [0, 1, -1, 2, -2, 3, -3].find((n) => free(spot.x, base + n * LINE_H)) ?? 0;
+      const ly = base + k * LINE_H;
       placed.push({ x0: spot.x - w / 2, x1: spot.x + w / 2, y0: ly - LINE_H + 2, y1: ly + 2 });
       label = { x: spot.x, y: ly };
     }
@@ -144,7 +150,9 @@ export function RebacGraph({ tuples, path, label, conditionState }: Props) {
       t,
       d: `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`,
       label,
-      state: hit.has(key(t)) ? 'hit' : g && !g.holds ? 'veto' : 'idle',
+      // Only a tuple that carries the condition fails with it; the same user's
+      // unconditional tuples (user:* viewer of a public document) are unaffected.
+      state: hit.has(key(t)) ? 'hit' : t.condition && g && !g.holds ? 'veto' : 'idle',
     });
   }
 
