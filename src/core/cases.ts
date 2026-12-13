@@ -51,7 +51,7 @@ export const CASES: Case[] = [
     ].join('\n'),
     how: {
       en: 'Permissions are stored as relationship tuples, and a check is a graph search. Its “follow the parent” rule (tuple_to_userset) is this page’s folder-admin rule: follow the document’s parent and ask the same question of the folder.',
-      ja: '権限は関係タプルとして保存し、check はグラフ探索になる。「親を辿る」規則 (tuple_to_userset) がこのページの「フォルダ管理者」のルールそのもので、document の parent を辿ってフォルダに同じ問いを投げる。',
+      ja: '権限は関係タプルとして保存し、check はグラフ探索になる。「親を辿る」ルール (tuple_to_userset) がこのページの「フォルダ管理者」のルールそのもので、document の parent を辿ってフォルダに同じ問いを投げる。',
     },
     fact: {
       en: 'From the 2019 paper: more than 2 trillion tuples, a peak of about 4.2 million checks per second (sampled in December 2018), 95th-percentile latency under 10 ms, and over 99.999% availability across the previous three years.',
@@ -130,7 +130,7 @@ export const CASES: Case[] = [
     ].join('\n'),
     how: {
       en: 'Everything the identity and device providers report arrives in context, the fourth argument of a Cedar request. The business-hours rule on this page is written the same way, as context.hour.',
-      ja: 'ID プロバイダと端末管理が報告する情報はすべて、Cedar リクエストの4つ目の引数 context に入る。このページの営業時間の要件も context.hour として同じ形で書いている。',
+      ja: 'ID プロバイダと端末管理が報告する情報はすべて、Cedar リクエストの4つ目の引数 context に入る。このページの営業時間のルールも context.hour として同じ形で書いている。',
     },
     fact: {
       en: 'With no policy attached, “all access requests will be blocked”. Cedar never allows by default, and a forbid overrides any permit.',
@@ -162,8 +162,8 @@ export const CASES: Case[] = [
       ja: 'Himeji: 予約があるからゲストは物件の場所を見られる',
     },
     problem: {
-      en: 'After the move from a Rails monolith to services, permission checks lived in each presentation service, duplicated and drifting, with fan-out calls that cost latency and reliability.',
-      ja: 'Rails のモノリスからサービス群へ移った結果、権限チェックが各プレゼンテーション層のサービスに散らばって重複し、ファンアウト呼び出しがレイテンシと信頼性を損ねた。',
+      en: 'After splitting one large app into many small services, each service that renders pages ran its own permission checks: duplicated, drifting apart, and each one calling several other services, which cost speed and reliability.',
+      ja: '1つの大きなアプリを多数の小さなサービスに分けた結果、画面を作る各サービスがそれぞれ権限チェックを持つようになった。チェックは重複してずれていき、そのたびに複数のサービスを呼ぶので、速度と信頼性が落ちた。',
     },
     snippet: [
       'LISTING:',
@@ -204,8 +204,8 @@ export const CASES: Case[] = [
       ja: 'ID だけでは足りない: リソースの属性で決まるルール',
     },
     problem: {
-      en: 'Uber’s policies named actors and resources only by UUID, so “only staff in the payment’s region may see it” could not be written.',
-      ja: 'Uber のポリシーは actor と resource を UUID でしか指せず、「その支払いの地域の担当者だけが見られる」が書けなかった。',
+      en: 'Uber’s policies named actors and resources only by an opaque ID (a UUID), so “only staff in the payment’s region may see it” could not be written.',
+      ja: 'Uber のポリシーは actor と resource を中身のない ID (UUID) でしか指せず、「その支払いの地域の担当者だけが見られる」が書けなかった。',
     },
     snippet:
       "resource.paymentType == 'credit card'\n  && actor.location == resource.paymentLocation",
@@ -234,8 +234,8 @@ export const CASES: Case[] = [
       ja: 'Rego はユーザー認可だけではない: 不正なクラスタ変更を拒否する',
     },
     problem: {
-      en: 'Platform teams need every namespace to carry certain labels, and the thing being judged is a whole Kubernetes object, not a user and a document.',
-      ja: 'プラットフォームチームは全 namespace に特定のラベルを付けさせたい。判定対象はユーザーと文書ではなく、Kubernetes のオブジェクト丸ごとである。',
+      en: 'Platform teams need every namespace (a Kubernetes project area) to carry certain labels, and the thing being judged is a whole Kubernetes object, not a user and a document.',
+      ja: 'プラットフォームチームは全 namespace (Kubernetes でのプロジェクト単位の区画) に特定のラベルを付けさせたい。判定対象はユーザーと文書ではなく、Kubernetes のオブジェクト丸ごとである。',
     },
     snippet: [
       'violation[{"msg": msg, "details": {"missing_labels": missing}}] {',
@@ -247,8 +247,8 @@ export const CASES: Case[] = [
       '}',
     ].join('\n'),
     how: {
-      en: 'Because input is arbitrary JSON, the same language judges an API call, a Kafka topic or a Kubernetes manifest. That is why the Rego policy on this page reads like a general program.',
-      ja: 'input が任意の JSON なので、同じ言語で API 呼び出しも Kafka のトピックも Kubernetes のマニフェストも判定できる。このページの Rego ポリシーが汎用プログラムのように見えるのはこのためである。',
+      en: 'Because input is arbitrary JSON, the same language judges an API call, a message queue topic (Kafka) or a Kubernetes manifest. That is why the Rego policy on this page reads like a general program.',
+      ja: 'input が任意の JSON なので、同じ言語で API 呼び出しもメッセージキュー (Kafka) のトピックも Kubernetes のマニフェストも判定できる。このページの Rego ポリシーが汎用プログラムのように見えるのはこのためである。',
     },
     fact: {
       en: 'OPA’s self-reported adopters include Goldman Sachs and Capital One for Kubernetes admission, and Netflix for access control across microservices.',
@@ -312,8 +312,8 @@ export const CASES: Case[] = [
       ja: '2003年以降の不動産取引の書類 (権原・エスクロー関連) の画像が、ページの URL にある書類番号を別の番号に書き換えるだけで誰でも読めた。この欠陥は数か月前に社内で見つかっていたが、修正されていなかった。',
     },
     how: {
-      en: 'Every engine on this page answers Carol’s delete request with deny, because nothing grants it. An authorization layer is what makes “nothing says yes” the default answer.',
-      ja: 'このページのエンジンは、Carol の削除要求にすべて拒否を返す。許可する規則が何もないからである。「誰も許可していなければ拒否」を既定にするのが認可レイヤーの役目である。',
+      en: 'Every engine on this page answers Carol’s delete request with deny, because nothing grants it. With an authorization layer, anything not granted is denied.',
+      ja: 'このページのエンジンは、Carol の削除要求にすべて拒否を返す。許可するルールが何もないからである。認可レイヤーがあれば、許可されていないものはすべて拒否される。',
     },
     fact: {
       en: 'The SEC settled with the company in June 2021 for a $487,616 penalty. Broken access control has been #1 in the OWASP Top 10 since the 2021 edition, and still is in 2025.',
