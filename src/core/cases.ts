@@ -274,7 +274,7 @@ export const CASES: Case[] = [
     },
     problem: {
       en: 'A deployment tool needs teams from the company’s single sign-on (SSO) mapped to roles, and roles mapped to actions on projects, editable by operators as plain configuration.',
-      ja: 'デプロイツールでは シングルサインオン (SSO) のチームをロールに、ロールをプロジェクトへの操作に対応づけ、それを運用者が設定ファイルとして編集できる必要がある。',
+      ja: 'デプロイツールでは、シングルサインオン (SSO) のチームをロールに、ロールをプロジェクトへの操作に対応づけ、それを運用者が設定ファイルとして編集できる必要がある。',
     },
     snippet: [
       'p, my-org:team-alpha, applications, sync, my-project/*, allow',
