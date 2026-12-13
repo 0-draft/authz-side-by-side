@@ -10,9 +10,9 @@ export const STAGE_QUESTION: Record<string, AccessRequest> = {
     subject: 'alice',
     action: 'edit',
     resource: 'design-doc',
-    context: { hour: 10, mfa: true },
+    context: { hour: 9, mfa: true },
   },
-  R2: { subject: 'bob', action: 'edit', resource: 'design-doc', context: { hour: 10, mfa: true } },
+  R2: { subject: 'bob', action: 'edit', resource: 'design-doc', context: { hour: 9, mfa: true } },
   R3: { subject: 'alice', action: 'edit', resource: 'design-doc', context: { hour: 8, mfa: true } },
-  R4: { subject: 'bob', action: 'view', resource: 'postmortem', context: { hour: 10, mfa: true } },
+  R4: { subject: 'bob', action: 'view', resource: 'postmortem', context: { hour: 9, mfa: true } },
 };
