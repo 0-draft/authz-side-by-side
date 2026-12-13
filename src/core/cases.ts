@@ -83,12 +83,13 @@ export const CASES: Case[] = [
       '  relation replicator: app with match_fine',
       '  permission replicate = replicator',
       '}',
+      '// replicator: an app that may copy the data, only while match_fine holds',
       '// match_fine: the observed account, region and stack',
       '// must each be in the expected list',
     ].join('\n'),
     how: {
-      en: 'The relationship still names who may replicate; a caveat (SpiceDB’s name for a condition) checks the request’s attributes at check time. That is the ReBAC + Conditions engine on this page, and the reason classic ReBAC drops out at stage 3.',
-      ja: '誰が replicate できるかは関係が決め、caveat (SpiceDB での condition の呼び名) が check 時にリクエストの属性を判定する。このページの ReBAC + Conditions そのもので、古典的な ReBAC がステージ3で脱落する理由でもある。',
+      en: 'The relationship still names which apps may replicate (copy) the data; a caveat (SpiceDB’s name for a condition) checks the request’s attributes at check time. That is the ReBAC + Conditions engine on this page, and the reason classic ReBAC drops out at stage 3.',
+      ja: 'どのアプリがデータを replicate (複製) してよいかは関係が決め、caveat (SpiceDB での condition の呼び名) が check 時にリクエストの属性を判定する。このページの ReBAC + Conditions そのもので、古典的な ReBAC がステージ3で脱落する理由でもある。',
     },
     fact: {
       en: 'Caveats shipped in SpiceDB as experimental in v1.14.0 (November 2022) and became generally available in v1.17.0 (March 2023). OpenFGA turned its equivalent, conditional tuples, on by default in v1.4.0 (December 2023).',
@@ -307,8 +308,8 @@ export const CASES: Case[] = [
       ja: 'チェックが無いと何が起きるか: URL の番号を変えるだけで 8億件の書類',
     },
     problem: {
-      en: 'Title and escrow document images going back to 2003 could be read by anyone who replaced the document number in a page’s URL with another one. The flaw had been found internally months earlier and not fixed.',
-      ja: '2003年以降の権原・エスクロー関連の書類画像が、ページの URL にある書類番号を別の番号に書き換えるだけで誰でも読めた。この欠陥は数か月前に社内で見つかっていたが、修正されていなかった。',
+      en: 'Images of home-sale records (title and escrow documents) going back to 2003 could be read by anyone who replaced the document number in a page’s URL with another one. The flaw had been found internally months earlier and not fixed.',
+      ja: '2003年以降の不動産取引の書類 (権原・エスクロー関連) の画像が、ページの URL にある書類番号を別の番号に書き換えるだけで誰でも読めた。この欠陥は数か月前に社内で見つかっていたが、修正されていなかった。',
     },
     how: {
       en: 'Every engine on this page answers Carol’s delete request with deny, because nothing grants it. An authorization layer is what makes “nothing says yes” the default answer.',

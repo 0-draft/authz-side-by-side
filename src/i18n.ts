@@ -39,7 +39,7 @@ export const UI = {
   },
   title: {
     en: 'Who may do what? The same four rules in five authorization engines.',
-    ja: '誰が何をしてよいか。同じ4つのルールを5つの認可エンジンで',
+    ja: '誰が何をしてよいか。同じ4つのルールを5つの認可エンジンに渡す',
   },
   intro: {
     en: 'Every app has to decide who may do what. Here one small office’s four rules are handed to five authorization engines: Cedar, OPA / Rego, Casbin, Zanzibar-style ReBAC, and ReBAC with conditions. Four of them always agree. One cannot write the third rule at all.',
@@ -57,7 +57,7 @@ export const UI = {
 
   stagesLabel: { en: 'Rules in force', ja: '適用中の要件' },
   stageAdds: { en: 'Rule added at this stage', ja: 'このステージで追加する要件' },
-  stageAgree: { en: 'all agree', ja: '全一致' },
+  stageAgree: { en: 'all agree', ja: '全エンジン一致' },
   stageAgreePartial: { en: 'agree so far', ja: '読み込み済みは一致' },
   stageSplit: { en: '%1 split', ja: '%1 件で分岐' },
   stageUnseen: { en: 'not opened yet', ja: 'まだ開いていない' },
@@ -119,8 +119,8 @@ export const UI = {
 
   graphHeading: { en: 'How the ReBAC models reach their answer', ja: 'ReBAC モデルの判定過程' },
   graphLede: {
-    en: 'Zanzibar treats permission as reachability: the question is whether a path of relationship tuples leads from the user to the relation. The path walked for the question above is drawn in ink.',
-    ja: 'Zanzibar は権限を到達可能性として扱い、ユーザーから関係までタプルの経路が繋がるかを問う。上で選択中の問いについて実際に辿った経路を濃く描く。',
+    en: 'Zanzibar treats permission as reachability: the question is whether a path of relationship tuples leads from the user to the relation. When a path grants the question above, it is drawn in ink; when nothing grants it, no path is.',
+    ja: 'Zanzibar は権限を到達可能性として扱い、ユーザーから関係までタプルの経路が繋がるかを問う。上で選択中の問いを許可した経路があれば濃く描き、なければ何も濃くしない。',
   },
   graphLedeBefore: {
     en: 'Until the business-hours rule is added at stage 3, the two models are the same.',
@@ -128,11 +128,15 @@ export const UI = {
   },
   graphLedeHours: {
     en: 'The classic model has nowhere to put the hour. With conditions, each document gets one more tuple, user:* (every user) within_hours, which holds only while its business_hours condition is true; it is drawn in red when it fails.',
-    ja: '古典的なモデルには時刻を置く場所がない。condition 付きのモデルでは、文書ごとに user:* (全ユーザー) が within_hours であるというタプルを1本足す。このタプルは business_hours の条件が真の間だけ成立し、偽になると赤で示す。',
+    ja: '古典的なモデルには時刻を置く場所がない。condition 付きのモデルでは、文書ごとに user:* (全ユーザー) が within_hours であるというタプルを1本足す。このタプルは business_hours の条件が真の間だけ成立する。偽のときは赤で描く。',
   },
   scrollHint: {
     en: 'Scroll sideways to see the whole graph →',
     ja: '横にスクロールするとグラフ全体が見える →',
+  },
+  scrollHintMap: {
+    en: 'Scroll sideways to see every request →',
+    ja: '横にスクロールするとすべてのリクエストが見える →',
   },
   scrollHintTable: {
     en: 'Scroll sideways to see every rule →',
@@ -175,8 +179,8 @@ export const UI = {
 
   editHeading: { en: 'Edit the Rego policy', ja: 'Rego ポリシーを編集する' },
   editLede: {
-    en: 'This is the Rego policy for the stage selected above, compiled by OPA in your browser. Change it and every request is evaluated again and compared with the original. For example, at stage 3 or 4 change both 18s (one in each edit rule) to 20, and see which requests change. Change only one, and only the requests that rule covers move.',
-    ja: '上で選んだステージの Rego ポリシーを、OPA がブラウザ内でコンパイルする。書き換えると全リクエストを評価し直し、元のポリシーとの判定差を示す。たとえばステージ3か4で、2つの edit ルールにある 18 を両方とも 20 に変えると、どのリクエストの判定が変わるかが分かる。片方だけ変えると、そのルールが扱うリクエストだけが変わる。',
+    en: 'This is the Rego policy for the stage selected above, compiled by OPA in your browser. Change it and every request is evaluated again and compared with the original. For example, at stage 3 or 4 change both 18s (one in each edit rule) to 20, and see which requests change. Change only one, and only the requests that rule covers move. The 72 requests use only 08, 09, 17 and 18, so the change shows up at 18:00.',
+    ja: '上で選んだステージの Rego ポリシーを、OPA がブラウザ内でコンパイルする。書き換えると全リクエストを評価し直し、元のポリシーとの判定差を示す。たとえばステージ3か4で、2つの edit ルールにある 18 を両方とも 20 に変えると、どのリクエストの判定が変わるかが分かる。片方だけ変えると、そのルールが扱うリクエストだけが変わる。72 通りの時刻は 08・09・17・18 時だけなので、変化は 18:00 に現れる。',
   },
   editLabel: { en: 'policy.rego', ja: 'policy.rego' },
   editReset: { en: 'Reset', ja: '元に戻す' },
@@ -293,7 +297,7 @@ export const RULE_BASIS = {
     en: 'the moment of the request, stored nowhere',
     ja: 'リクエストの時刻。どこにも保存されていない',
   },
-  R4: { en: 'a flag on the document: isPublic', ja: 'document の属性: isPublic' },
+  R4: { en: 'a flag on the document: isPublic', ja: '文書のフラグ: isPublic' },
 } satisfies Record<string, L>;
 
 /** Fill %1, %2 … placeholders. */
@@ -324,7 +328,7 @@ export const GUIDE = {
   },
   primerWhy: {
     en: 'Getting it wrong is the most common serious flaw in web apps: broken access control is first in the OWASP Top 10 (2025). The classic case is a URL like /accounts/901. Change the number to 523, and if nothing checks, you are looking at someone else’s account.',
-    ja: '認可の誤りは、Web アプリの深刻な欠陥として最も多い。OWASP Top 10 (2025年版) では「アクセス制御の不備」が1位である。典型例は /accounts/901 のような URL で、番号を 523 に変えたとき何も確かめていなければ、他人のアカウントが見えてしまう。',
+    ja: 'Web アプリの深刻な欠陥で一番多いのが認可の誤りである。OWASP Top 10 (2025年版) では「アクセス制御の不備」が1位である。典型例は /accounts/901 のような URL で、番号を 523 に変えたとき何も確かめていなければ、他人のアカウントが見えてしまう。',
   },
   primerQuestion: {
     en: 'Every authorization check is one question with the same four parts:',
@@ -394,7 +398,7 @@ export const GUIDE = {
   legendUser: { en: 'person', ja: '人' },
   legendAction: { en: 'action or relation', ja: '操作・関係' },
   legendObject: { en: 'document or folder', ja: '文書・フォルダ' },
-  legendContext: { en: 'request context', ja: 'コンテキスト (リクエストの状況)' },
+  legendContext: { en: 'request context', ja: 'context (リクエストの状況)' },
 
   rosterHeading: { en: 'The five engines', ja: '5つのエンジン' },
   rosterLede: {
@@ -491,7 +495,7 @@ export const GUIDE = {
       },
     },
     {
-      term: { en: 'Context', ja: 'コンテキスト (context)' },
+      term: { en: 'Context', ja: 'context (コンテキスト)' },
       def: {
         en: 'Facts about the request itself, such as the time it is made. They are stored nowhere and arrive with the question.',
         ja: 'リクエストそのものに関する事実。いつ操作しようとしたか、など。どこにも保存されず、問いと一緒に届く。',
