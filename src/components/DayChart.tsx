@@ -63,7 +63,6 @@ export function DayChart({ lang, engines, results, hour, onHour, showHours }: Pr
         {engines.map((e) => (
           <div className="day-name" key={e.id}>
             {e.name}
-            <small>{e.year}</small>
           </div>
         ))}
       </div>

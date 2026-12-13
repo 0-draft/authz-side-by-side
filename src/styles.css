@@ -195,9 +195,9 @@ main,
 
 .masthead-body {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 20px 48px;
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  max-width: 52rem;
 }
 
 .masthead h1 {
@@ -230,12 +230,6 @@ html:lang(ja) .masthead h1 {
   font-size: 16.5px;
   color: var(--ink-2);
   text-wrap: pretty;
-}
-
-@media (max-width: 860px) {
-  .masthead-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* ---------- Stage bar ---------- */
@@ -1034,6 +1028,26 @@ main {
   height: auto;
   font-family: var(--mono);
 }
+.graph-scroll {
+  overflow-x: auto;
+}
+.scroll-hint {
+  display: none;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+@media (max-width: 720px) {
+  .rgraph {
+    min-width: 640px;
+  }
+  .scroll-hint {
+    display: block;
+  }
+  .sb-count {
+    white-space: nowrap;
+  }
+}
 
 .r-node rect {
   fill: var(--paper);
@@ -1628,7 +1642,7 @@ main {
   background: var(--paper-2);
   border-radius: 4px;
   padding: 6px 8px;
-  max-height: 9.5em;
+  max-height: 11em;
 }
 
 .j-why {
@@ -1859,7 +1873,7 @@ main {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-template-columns: minmax(0, var(--measure));
   gap: 18px;
 }
 
@@ -2023,13 +2037,6 @@ main {
   font-weight: 600;
 }
 
-.rules-essence {
-  max-width: var(--measure);
-  font-size: 18px;
-  line-height: 1.6;
-  margin: 18px 0 0;
-}
-
 /* Code must read exactly as it is written: no == or >= drawn as a single glyph, which
    on a page that teaches policy syntax reads as an operator the language does not have. */
 code,
@@ -2150,7 +2157,6 @@ textarea {
 :root {
   --k-user: #a8501a;
   --k-user-wash: #fbeee4;
-  --k-user-face: #f3cfb3;
   --k-action: #7240a3;
   --k-action-wash: #f2ebf8;
   --k-object: #136f55;
@@ -2163,7 +2169,6 @@ textarea {
   :root {
     --k-user: #f2a877;
     --k-user-wash: #3a2618;
-    --k-user-face: #6b4a33;
     --k-action: #c9a3ec;
     --k-action-wash: #2c2238;
     --k-object: #6fd1ac;
@@ -2213,16 +2218,12 @@ textarea {
 
 .avatar {
   flex: none;
-}
-.av-bg {
-  fill: var(--paper);
-}
-.av-body,
-.av-hair {
-  fill: var(--k-user);
-}
-.av-face {
-  fill: var(--k-user-face);
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  /* The portraits are black line art, so they sit on a light disc in both themes. */
+  background: #fbeee4;
+  box-shadow: 0 0 0 1px var(--k-user);
 }
 
 .legend {
@@ -2500,13 +2501,15 @@ textarea {
 
 .models {
   margin: 0;
+  max-width: var(--measure);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 28px;
+  gap: 12px;
 }
 .models div {
-  border-top: 2px solid var(--ink);
-  padding-top: 10px;
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0 16px;
+  align-items: baseline;
 }
 .models dt {
   font-family: var(--display);
@@ -2514,14 +2517,8 @@ textarea {
   font-size: 18px;
 }
 .models dd {
-  margin: 4px 0 0;
+  margin: 0;
   color: var(--ink-2);
-}
-@media (max-width: 720px) {
-  .models {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
 }
 
 /* Chapter 2 */
@@ -2588,8 +2585,11 @@ textarea {
   font-weight: 600;
   white-space: nowrap;
 }
-.roster td:nth-child(3) {
-  font-family: var(--mono);
+.roster td:nth-child(2) {
+  white-space: nowrap;
+}
+.rules-lede {
+  margin-top: 28px;
 }
 
 /* The lab */
@@ -2666,6 +2666,14 @@ textarea {
   margin-top: 12px;
   font-size: 14px;
 }
+.map-more {
+  margin-top: 8px;
+}
+.map-more summary {
+  cursor: pointer;
+  color: var(--ink-2);
+  margin-bottom: 12px;
+}
 .case-more summary {
   cursor: pointer;
   color: var(--ink-3);
@@ -2719,7 +2727,7 @@ textarea {
 }
 
 .journey-block {
-  margin-top: 72px;
+  margin-top: 8px;
 }
 
 .facts .chip {

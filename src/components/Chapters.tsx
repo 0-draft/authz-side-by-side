@@ -47,6 +47,7 @@ export function Primer({ lang }: { lang: Lang }) {
   return (
     <>
       <p className="lede">{t(GUIDE.primerAuthn)}</p>
+      <p className="lede">{t(GUIDE.primerWhy)}</p>
       <p className="primer-q">{t(GUIDE.primerQuestion)}</p>
       <ol className="parts">
         <li>
@@ -96,6 +97,7 @@ export function Primer({ lang }: { lang: Lang }) {
         </div>
       </figure>
 
+      <p className="lede">{t(GUIDE.primerPep)}</p>
       <p className="primer-key">{t(GUIDE.primerThree)}</p>
       <p className="lede">{t(GUIDE.primerDeny)}</p>
 
@@ -193,7 +195,6 @@ export function Roster({ lang, engines }: { lang: Lang; engines: EngineMeta[] })
             <tr>
               <td />
               <th scope="col">{t(GUIDE.rosterFrom)}</th>
-              <th scope="col">{t(GUIDE.rosterSince)}</th>
               <th scope="col">{t(GUIDE.rosterHow)}</th>
             </tr>
           </thead>
@@ -202,7 +203,6 @@ export function Roster({ lang, engines }: { lang: Lang; engines: EngineMeta[] })
               <tr key={e.id}>
                 <th scope="row">{e.name}</th>
                 <td>{e.origin}</td>
-                <td>{e.year}</td>
                 <td>{t(e.paradigm)}</td>
               </tr>
             ))}
@@ -244,7 +244,9 @@ export function Takeaways({ lang, facts }: { lang: Lang; facts: TakeawayFacts })
           {fill(t(GUIDE.take3), list(facts.awkward))}
         </li>
       )}
+      <li>{t(GUIDE.takeShape)}</li>
       <li>{t(GUIDE.take4)}</li>
+      <li>{t(GUIDE.takeTest)}</li>
       <li>{t(GUIDE.take5)}</li>
     </ol>
   );

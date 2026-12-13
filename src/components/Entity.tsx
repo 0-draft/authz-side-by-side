@@ -6,44 +6,23 @@
 // "the engines disagree" and "this is selected", so none of the kinds use them.
 import type { ReactNode } from 'react';
 import { Icons } from './icons';
+import alice from '../assets/avatars/alice.svg';
+import bob from '../assets/avatars/bob.svg';
+import carol from '../assets/avatars/carol.svg';
 
 export type Kind = 'user' | 'action' | 'object' | 'context';
 
+const PORTRAIT: Record<string, string> = { alice, bob, carol };
+
 /**
- * A drawn portrait for each person in the scenario. Hair is the only thing that differs,
- * enough to tell three people apart at a glance without pretending to be anyone real.
+ * A portrait for each person in the scenario, so a request reads as something a person
+ * asked for rather than a string. Open Peeps by Pablo Stanley (CC0 1.0), exported once
+ * through DiceBear and kept in the repo so nothing is fetched at run time.
  */
 export function Avatar({ name }: { name: string }) {
-  const hair: Record<string, ReactNode> = {
-    // Long hair falling behind the shoulders.
-    alice: <path d="M6.6 15.5C5.6 9 8 4.6 12 4.6s6.4 4.4 5.4 10.9z" className="av-hair" />,
-    // Short, swept to one side.
-    bob: (
-      <path
-        d="M7.4 10.2C7 6.6 9.2 4.7 12 4.7c3 0 5 1.8 4.6 5-1.4-2.1-5.6-2.9-9.2.5z"
-        className="av-hair"
-      />
-    ),
-    // A bun on top.
-    carol: (
-      <>
-        <circle cx="12" cy="3.6" r="2.3" className="av-hair" />
-        <path
-          d="M7.5 9.8C7.4 6.8 9.4 5 12 5s4.6 1.8 4.5 4.8C15 8 9 8 7.5 9.8z"
-          className="av-hair"
-        />
-      </>
-    ),
-  };
-  return (
-    <svg viewBox="0 0 24 24" width="1.35em" height="1.35em" aria-hidden="true" className="avatar">
-      <circle cx="12" cy="12" r="12" className="av-bg" />
-      {name === 'alice' && hair.alice}
-      <path d="M4.2 24c0-4.6 3.5-8 7.8-8s7.8 3.4 7.8 8z" className="av-body" />
-      <circle cx="12" cy="10.2" r="4.3" className="av-face" />
-      {name !== 'alice' && hair[name]}
-    </svg>
-  );
+  const src = PORTRAIT[name];
+  if (!src) return Icons.globe();
+  return <img src={src} alt="" width={22} height={22} className="avatar" />;
 }
 
 const ACTION_ICON: Record<string, () => ReactNode> = {

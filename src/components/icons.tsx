@@ -106,3 +106,8 @@ export function sentence(template: string, ...nodes: ReactNode[]): ReactNode[] {
     return m ? <span key={i}>{nodes[Number(m[1]) - 1]}</span> : part;
   });
 }
+
+/** Prose with `backticked` spans set as code, the way the notes are written. */
+export function withCode(text: string): ReactNode[] {
+  return text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
+}
