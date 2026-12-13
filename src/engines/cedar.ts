@@ -149,8 +149,8 @@ export const cedarEngine: PolicyEngine = {
     },
     origin: 'AWS',
     tagline: {
-      en: 'Designed so policies can be checked against a schema and analyzed automatically.',
-      ja: 'ポリシーをスキーマで検査し、自動で解析できるように設計されている。',
+      en: 'Designed so policies can be checked against a schema (a declaration of which entity types and attributes exist) and analyzed automatically.',
+      ja: 'ポリシーをスキーマ (どの entity 型と属性があるかの宣言) で検査し、自動で解析できるように設計されている。',
     },
   },
 
@@ -165,7 +165,7 @@ export const cedarEngine: PolicyEngine = {
           code: buildPolicies(requirements, lang),
           note: {
             en: 'Each new rule adds one policy. Traversal and conditions are both handled by the language itself.',
-            ja: '要件が増えてもポリシーが1本増えるだけである。関係の探索も条件も言語側が担う。',
+            ja: 'ルールが増えてもポリシーが1本増えるだけである。関係の探索も条件も言語側が担う。',
           },
         },
         {

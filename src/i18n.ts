@@ -35,7 +35,7 @@ export const LANG_LABEL: Record<Lang, string> = { en: 'English', ja: '日本語'
 export const UI = {
   docTitle: {
     en: 'Authz Side by Side: the same rules in Cedar, Rego, Casbin and Zanzibar',
-    ja: 'Authz Side by Side: Cedar、Rego、Casbin、Zanzibar に同じ要件を与える',
+    ja: 'Authz Side by Side: Cedar、Rego、Casbin、Zanzibar に同じルールを与える',
   },
   title: {
     en: 'Who may do what? The same four rules in five authorization engines.',
@@ -55,19 +55,19 @@ export const UI = {
   },
   langLabel: { en: 'Language', ja: '言語' },
 
-  stagesLabel: { en: 'Rules in force', ja: '適用中の要件' },
-  stageAdds: { en: 'Rule added at this stage', ja: 'このステージで追加する要件' },
+  stagesLabel: { en: 'Rules in force', ja: '適用中のルール' },
+  stageAdds: { en: 'Rule added at this stage', ja: 'このステージで追加するルール' },
   stageAgree: { en: 'all agree', ja: '全エンジン一致' },
   stageAgreePartial: { en: 'agree so far', ja: '読み込み済みは一致' },
   stageSplit: { en: '%1 split', ja: '%1 件で分岐' },
-  stageUnseen: { en: 'not opened yet', ja: 'まだ開いていない' },
+  stageUnseen: { en: 'not opened yet', ja: '未確認' },
   stageSplitShort: { en: '%1 split', ja: '%1件分岐' },
   stagePending: { en: 'evaluating', ja: '評価中' },
 
   askHeading: { en: 'Ask one question', ja: '1つの問いを投げる' },
   askLede: {
     en: 'Each line is one engine’s answer to this question at every hour of the day. A raised line means allow. Once a rule reads the clock, business hours are shaded, and red marks the hours where the engines disagree. Drag across the chart or use the arrow keys to move the hour.',
-    ja: '各行は、この問いに対する1つのエンジンの答えを1日の各時刻について並べたものである。線が上がっている時刻は許可を表す。時刻を参照する要件が入ると営業時間を網掛けで示し、エンジン間で判定が分かれた時刻を赤で示す。チャート上をドラッグするか矢印キーで時刻を動かせる。',
+    ja: '各行は、この問いに対する1つのエンジンの答えを1日の各時刻について並べたものである。線が上がっている時刻は許可を表す。時刻を参照するルールが入ると営業時間を網掛けで示し、エンジン間で判定が分かれた時刻を赤で示す。チャート上をドラッグするか矢印キーで時刻を動かせる。',
   },
   askSentence: { en: 'Can %s %a %r at %h?', ja: '%s は %h に %r を %a できるか' },
   askSubjectLabel: { en: 'Subject', ja: 'サブジェクト' },
@@ -88,7 +88,7 @@ export const UI = {
   },
   clashGeneric: {
     en: 'None of the engines declared this rule impossible to express, so the disagreement points at a bug in how this page wrote the rule for one of them.',
-    ja: 'どのエンジンもこの要件を表現不能とは申告していないため、この不一致は、このページがいずれかのエンジン向けに書いたルールの誤りを示している。',
+    ja: 'どのエンジンもこのルールを表現不能とは申告していないため、この不一致は、このページがいずれかのエンジン向けに書いたルールの誤りを示している。',
   },
   verdictSummary: { en: '%1: %2', ja: '%1: %2' },
 
@@ -127,8 +127,8 @@ export const UI = {
     ja: '営業時間のルールを足すステージ3までは、2つのモデルは同じである。',
   },
   graphLedeHours: {
-    en: 'The classic model has nowhere to put the hour. With conditions, each document gets one more tuple, user:* (every user) within_hours, which holds only while its business_hours condition is true; it is drawn in red when it fails.',
-    ja: '古典的なモデルには時刻を置く場所がない。condition 付きのモデルでは、文書ごとに user:* (全ユーザー) が within_hours であるというタプルを1本足す。このタプルは business_hours の条件が真の間だけ成立する。偽のときは赤で描く。',
+    en: 'From here, editor means (owner or folder admin) and within_hours, and within_hours holds only during business hours. The classic model has nowhere to put the hour. With conditions, each document gets one more tuple, user:* (every user) within_hours, which holds only while its business_hours condition is true; it is drawn in red when it fails.',
+    ja: 'ここからは、editor であるには (所有者またはフォルダ管理者) かつ within_hours が要り、within_hours は営業時間中だけ成り立つ。古典的なモデルには時刻を置く場所がない。condition 付きのモデルでは、文書ごとに user:* (全ユーザー) が within_hours であるというタプルを1本足す。このタプルは business_hours の条件が真の間だけ成立する。偽のときは赤で描く。',
   },
   scrollHint: {
     en: 'Scroll sideways to see the whole graph →',
@@ -168,7 +168,7 @@ export const UI = {
 
   projHeading: {
     en: 'The same rules, as each engine writes them',
-    ja: '同じ要件を各エンジンの言語で',
+    ja: '同じルールを各エンジンの言語で',
   },
   projLede: {
     en: 'The rules in force at this stage, as each engine needs them written.',
@@ -179,9 +179,22 @@ export const UI = {
 
   editHeading: { en: 'Edit the Rego policy', ja: 'Rego ポリシーを編集する' },
   editLede: {
-    en: 'This is the Rego policy for the stage selected above, compiled by OPA in your browser. Change it and every request is evaluated again and compared with the original. For example, at stage 3 or 4 change both 18s (one in each edit rule) to 20, and see which requests change. Change only one, and only the requests that rule covers move. The 72 requests use only 08, 09, 17 and 18, so the change shows up at 18:00.',
-    ja: '上で選んだステージの Rego ポリシーを、OPA がブラウザ内でコンパイルする。書き換えると全リクエストを評価し直し、元のポリシーとの判定差を示す。たとえばステージ3か4で、2つの edit ルールにある 18 を両方とも 20 に変えると、どのリクエストの判定が変わるかが分かる。片方だけ変えると、そのルールが扱うリクエストだけが変わる。72 通りの時刻は 08・09・17・18 時だけなので、変化は 18:00 に現れる。',
+    en: 'This is the Rego policy for the stage selected above, compiled by OPA in your browser. Change it and every request is evaluated again and compared with the original.',
+    ja: '上で選んだステージの Rego ポリシーを、OPA がブラウザ内でコンパイルする。書き換えると全リクエストを評価し直し、元のポリシーとの判定差を示す。',
   },
+  editTry: {
+    en: 'For example, change both 18s (one in each edit rule) to 20, and see which requests change. Change only one, and only the requests that rule covers move. The 72 requests use only 08, 09, 17 and 18, so the change shows up at 18:00.',
+    ja: 'たとえば、2つの edit ルールにある 18 を両方とも 20 に変えると、どのリクエストの判定が変わるかが分かる。片方だけ変えると、そのルールが扱うリクエストだけが変わる。72 通りの時刻は 08・09・17・18 時だけなので、変化は 18:00 に現れる。',
+  },
+  editTryLater: {
+    en: 'The rules at this stage do not read the clock yet. From stage 3 there is an exercise here: changing the closing hour.',
+    ja: 'このステージのルールはまだ時刻を読まない。ステージ3からは、ここで閉店時刻を変える演習ができる。',
+  },
+  labNext: {
+    en: 'Go to stage %1 and read this chapter again ↑',
+    ja: 'ステージ%1に進んでこの章を読み直す ↑',
+  },
+  stageAgreeShort: { en: 'agree', ja: '一致' },
   editLabel: { en: 'policy.rego', ja: 'policy.rego' },
   editReset: { en: 'Reset', ja: '元に戻す' },
   editWaiting: {
@@ -213,13 +226,13 @@ export const UI = {
   casesSource: { en: 'Source:', ja: '出典:' },
   labHeading: { en: 'The lab: add the rules one at a time', ja: 'ラボ: ルールを1つずつ足していく' },
   labLede: {
-    en: 'Stage 1 starts with the Owner rule alone; each later stage adds one more, and everything below is recomputed. Before you click a stage, guess which engine, if any, will start answering differently.',
-    ja: 'ステージ1は所有者のルールだけで始まり、ステージが進むごとにルールが1つ増え、以下がすべて再計算される。ステージを押す前に、どのエンジンの答えが他と分かれ始めるかを予想してみてほしい。',
+    en: 'Stage 1 starts with the Owner rule alone; each later stage adds one more, and everything below is recomputed. Before you click a stage, guess which engine, if any, will start answering differently. A quick way through: click all four stages and watch the stage bar and the question below change, then read the parts below at stage 3, where the engines split.',
+    ja: 'ステージ1は所有者のルールだけで始まり、ステージが進むごとにルールが1つ増え、以下がすべて再計算される。ステージを押す前に、どのエンジンの答えが他と分かれ始めるかを予想してみてほしい。手早く進めるなら、まず4つのステージを順に押してステージバーと下の問いの変化を見て、そのあとエンジンの答えが分かれるステージ3で下の各節を読むとよい。',
   },
   journeyHeading: { en: 'Follow one request', ja: '1つのリクエストを追いかける' },
   journeyLede: {
-    en: 'Pick a moment and watch one request go into every engine, and see what each one is actually handed. All four rules are in force here. The request also says whether the user signed in with MFA; no rule reads it, so it never changes an answer.',
-    ja: '場面を選ぶと、1つのリクエストが各エンジンに何として渡るかを順に再生する。ここでは4つのルールがすべて有効になっている。リクエストには MFA でログインしたかどうかも入っているが、それを読むルールはないため答えには影響しない。',
+    en: 'Pick a moment and watch one request go into every engine, and see what each one is actually handed. All four rules are in force here. The request also says whether the user signed in with multi-factor authentication (MFA); no rule reads it, so it never changes an answer.',
+    ja: '場面を選ぶと、1つのリクエストが各エンジンに何として渡るかを順に再生する。ここでは4つのルールがすべて有効になっている。リクエストには多要素認証 (MFA) でログインしたかどうかも入っているが、それを読むルールはないため答えには影響しない。',
   },
   journeyScenes: { en: 'Moments', ja: '場面' },
   journeyRequest: { en: 'The request', ja: 'リクエスト' },
@@ -262,7 +275,7 @@ export const UI = {
   },
   journeyDropped: {
     en: 'The hour (%1) never reached it. A classic Zanzibar check is check(user, relation, object), and none of the three can hold a time of day, so the business-hours rule cannot be written there at all.',
-    ja: '時刻 (%1) がそもそも届いていない。古典的な Zanzibar の check は check(user, relation, object) の3引数で、どれにも時刻を入れられないため、営業時間の要件はこのモデルでは記述できない。',
+    ja: '時刻 (%1) がそもそも届いていない。古典的な Zanzibar の check は check(user, relation, object) の3引数で、どれにも時刻を入れられないため、営業時間のルールはこのモデルでは記述できない。',
   },
 
   footer: {
@@ -379,7 +392,7 @@ export const GUIDE = {
   worldHeading: { en: 'The setting: a small office', ja: '舞台: 小さな会社' },
   worldLede: {
     en: 'People: %1. Folders: %2. Documents: %3. These are the stored facts every engine is given, one per line. A ReBAC engine stores each line as a relationship tuple: user:alice, owner, document:design-doc.',
-    ja: '登場するのは %1 人、フォルダ %2 つ、文書 %3 つ。各エンジンに与える「保存された事実」を1行に1つずつ並べる。ReBAC のエンジンは各行を関係タプルとして保存する。例: user:alice, owner, document:design-doc。',
+    ja: '登場するのは%1人、フォルダ%2つ、文書%3つ。各エンジンに与える「保存された事実」を1行に1つずつ並べる。ReBAC のエンジンは各行を関係タプルとして保存する。例: user:alice, owner, document:design-doc。',
   },
   factOwner: { en: '%1 is the owner of %2', ja: '%1 は %2 の所有者' },
   factAdmin: { en: '%1 is an admin of %2', ja: '%1 は %2 の管理者' },

@@ -561,7 +561,7 @@ export default function App() {
                             ? '…'
                             : split
                               ? fill(t(UI.stageSplitShort), sum.clashes ?? 0)
-                              : t(UI.stageAgree)}
+                              : t(UI.stageAgreeShort)}
                       </span>
                       <span className="sb-status" data-split={split}>
                         {status}
@@ -868,7 +868,11 @@ export default function App() {
                 {labPart(6)}
                 {t(UI.editHeading)}
               </h2>
-              <p className="lede">{t(UI.editLede)}</p>
+              <p className="lede">
+                {t(UI.editLede)}
+                {lang === 'ja' ? '' : ' '}
+                {t(requirements.includes('R3') ? UI.editTry : UI.editTryLater)}
+              </p>
               <RegoEditor
                 // Remount on a new stage, so an edit is not carried across to rules it was
                 // not written against. A language switch only changes the comments, so the
@@ -881,6 +885,18 @@ export default function App() {
                 evaluate={(policy) => decideAll(failOnError(regoEvaluator(SCENARIO, policy)))}
               />
             </section>
+          )}
+          {nextStep && (
+            <button
+              type="button"
+              className="lab-next"
+              onClick={() => {
+                goStage(nextStep.id);
+                document.getElementById('lab-h')?.scrollIntoView({ block: 'start' });
+              }}
+            >
+              {fill(t(UI.labNext), nextStep.id)}
+            </button>
           )}
         </main>
       </div>

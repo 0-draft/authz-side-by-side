@@ -538,7 +538,7 @@ export function makeEvaluator(
           ? deny(
               {
                 en: `The path to ${relation} needs ${[...w.vetoed].join(', ')}, which is false at ${String(call.context?.hour).padStart(2, '0')}:00`,
-                ja: `${relation} への経路には ${[...w.vetoed].join(', ')} が必要だが、${String(call.context?.hour).padStart(2, '0')}:00 では偽である`,
+                ja: `${relation} になるには ${[...w.vetoed].join(', ')} の条件が要るが、${String(call.context?.hour).padStart(2, '0')}:00 では満たさない`,
               },
               w.trace,
             )
