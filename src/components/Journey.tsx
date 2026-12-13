@@ -157,6 +157,8 @@ function Stage({
         : scope === 'loaded'
           ? fill(t(UI.journeyAgreePartial), d, split.count, total)
           : fill(t(UI.journeyAgree), d, split.count);
+    // Every engine refusing means no rule granted it: the moment shows default deny.
+    if (split.decision === 'deny') summary += gap + t(UI.journeyDefaultDeny);
   } else if (split.state === 'tie') {
     summary = t(UI.journeyTie);
   } else if (split.state === 'split') {

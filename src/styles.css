@@ -2588,6 +2588,34 @@ textarea {
 .roster td:nth-child(2) {
   white-space: nowrap;
 }
+@media (max-width: 720px) {
+  /* On a phone each engine becomes a small block: name and origin, then how it works. */
+  .roster thead {
+    display: none;
+  }
+  .roster tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .roster th,
+  .roster td {
+    border-bottom: 0;
+    padding: 0;
+  }
+  .roster td:nth-child(2) {
+    color: var(--ink-3);
+  }
+  .roster td:last-child {
+    grid-column: 1 / -1;
+  }
+  .express td,
+  .express thead th {
+    min-width: 13rem;
+  }
+}
 .rules-lede {
   margin-top: 28px;
 }

@@ -238,7 +238,7 @@ function check(
 
   const rules = w.rewrites[`${objectType(object)}#${relation}`] ?? [];
   if (union(w, rules, user, relation, object, path, depth)) return true;
-  w.trace.push(`${indent}  no match`);
+  w.trace.push(`${indent}  not found`);
   return false;
 }
 
@@ -263,20 +263,20 @@ function union(
           (t.user === user || (rule.wildcard === true && t.user === 'user:*')),
       );
       for (const hit of candidates) {
-        w.trace.push(`${indent}  match: ${hit.user} ${hit.relation} ${hit.object}`);
+        w.trace.push(`${indent}  found tuple: ${hit.user} ${hit.relation} ${hit.object}`);
         if (hit.condition && !conditionHolds(w, hit.condition, indent)) continue;
         path.push(hit);
         return true;
       }
     } else if (rule.kind === 'computed') {
-      w.trace.push(`${indent}  ${relation} delegates to ${rule.relation}`);
+      w.trace.push(`${indent}  every ${rule.relation} is also ${relation}: try ${rule.relation}`);
       if (check(w, user, rule.relation, object, path, depth + 1)) return true;
     } else if (rule.kind === 'intersection') {
       // The path is kept only if every part holds, so a grant the condition then vetoes
       // is not drawn as the route the decision took.
       const found: Tuple[] = [];
       const all = rule.children.every((child, i) => {
-        w.trace.push(`${indent}  and (${i + 1} of ${rule.children.length})`);
+        w.trace.push(`${indent}  both must hold, part ${i + 1} of ${rule.children.length}`);
         return union(w, child, user, relation, object, found, depth + 1);
       });
       if (all) {
@@ -425,8 +425,8 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R3: {
     level: 'impossible',
     note: {
-      en: 'The model has no notion of request-time context. check(user, relation, object) has three arguments and none of them can carry a time. OpenFGA later added Conditions to close this gap.',
-      ja: 'このモデルにはリクエスト時の context という概念が存在しない。check(user, relation, object) の3項に時刻を与える場所がない。OpenFGA がのちに Conditions を追加したのは、この欠落を補うためである。',
+      en: 'The model has no notion of request-time context. check(user, relation, object) has three arguments and none of them can carry a time.',
+      ja: 'このモデルにはリクエスト時の context という概念が存在しない。check(user, relation, object) の3項に時刻を与える場所がない。',
     },
   },
 };
@@ -439,8 +439,8 @@ const CONDITIONS_SUPPORT: Record<string, RequirementSupport> = {
     // That cost is what keeps this from being rated native beside Cedar and Rego.
     level: 'awkward',
     note: {
-      en: 'Conditions are built in, and check() takes the request context as a fourth argument. But a condition can only be attached to a tuple, and the office-hours rule is about the request rather than any relationship. So in this page’s model each document gets one extra tuple, “every user is within_hours of this document”, whose only job is to carry business_hours. The grant is joined to it with `and`, and these extra tuples grow with the documents.',
-      ja: 'condition は言語に組み込まれており、check() はリクエストの context を第4引数として受け取る。ただし condition はタプルにしか付けられず、営業時間のルールはどの関係でもなくリクエストについての要件である。そのためこのページのモデルでは、document ごとに「全ユーザーがこの文書の within_hours である」というタプルを1本ずつ足し、business_hours を運ばせている。付与とは `and` で結び、この追加タプルは document の数だけ増える。',
+      en: 'Conditions are built in, and check() takes the request context as a fourth argument. But a condition can only be attached to a tuple, and the business-hours rule is about the request rather than any relationship. So in this page’s model each document gets one extra tuple, “every user is within_hours of this document”, whose only job is to carry business_hours. Editing then needs both the ownership or admin relationship and that tuple, and the extra tuples grow with the documents.',
+      ja: 'condition は言語に組み込まれており、check() はリクエストの context を第4引数として受け取る。ただし condition はタプルにしか付けられず、営業時間のルールはどの関係でもなくリクエストについての要件である。そのためこのページのモデルでは、document ごとに「全ユーザーがこの文書の within_hours である」というタプルを1本ずつ足し、business_hours を運ばせている。編集には所有者または管理者の関係とこのタプルの両方が要り、追加タプルは文書の数だけ増える。',
     },
   },
 };
@@ -557,7 +557,7 @@ function projectRebac(
               }
             : !requirements.includes('R3')
               ? {
-                  en: 'The same model as the classic one. Conditions come in with the office-hours rule at stage 3.',
+                  en: 'The same model as the classic one. Conditions come in with the business-hours rule at stage 3.',
                   ja: '古典的なモデルと同じである。condition は営業時間のルール (ステージ3) で初めて使う。',
                 }
               : {
