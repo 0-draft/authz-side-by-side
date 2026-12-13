@@ -218,7 +218,7 @@ export interface TakeawayFacts {
   hourCarried: string[];
   hourDropped: string[];
 
-  /** "Casbin (Owner, Office hours)" per engine with a rule declared possible but forced. */
+  /** "Casbin (Owner, Business hours)" per engine with a rule declared possible but forced. */
   awkward: string[];
   /** The same as `engine:rule` pairs, exposed for tests. */
   awkwardIds: string[];

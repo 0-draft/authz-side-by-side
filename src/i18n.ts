@@ -43,7 +43,7 @@ export const UI = {
   },
   intro: {
     en: 'Every app has to decide who may do what. Here one small office’s four rules are handed to five authorization engines: Cedar, OPA / Rego, Casbin, Zanzibar-style ReBAC, and ReBAC with conditions. Four of them always agree. One cannot write the third rule at all.',
-    ja: 'どんなアプリも「誰が何をしてよいか」を決めなければならない。このページでは、小さな会社の4つのルールを Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC、条件付き ReBAC の5つの認可エンジンに渡す。4つは常に同じ答えを出す。残る1つは3つ目のルールを表現できない。',
+    ja: 'どんなアプリも「誰が何をしてよいか」を決めなければならない。このページでは、小さな会社の4つのルールを Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC、ReBAC + Conditions (条件付き ReBAC) の5つの認可エンジンに渡す。4つは常に同じ答えを出す。残る1つは3つ目のルールを表現できない。',
   },
   regoLoading: {
     en: 'Loading the OPA compiler, a WebAssembly module of about 8 MB gzipped (40 MB unpacked). Rego joins the comparison when it arrives.',
@@ -119,12 +119,24 @@ export const UI = {
 
   graphHeading: { en: 'How the ReBAC models reach their answer', ja: 'ReBAC モデルの判定過程' },
   graphLede: {
-    en: 'Zanzibar treats permission as reachability: the question is whether a path of relationship tuples leads from the user to the relation. The path walked for the question above is drawn in ink. The classic model has nowhere to put the hour. With conditions, one extra tuple carries it, and it is drawn in red when it fails. Until the office-hours rule is added (stage 3), the two graphs are the same. In the graph, user:* means every user, and within_hours is a relation that holds only during business hours.',
-    ja: 'Zanzibar は権限を到達可能性として扱い、ユーザーから関係までタプルの経路が繋がるかを問う。上で選択中の問いについて実際に辿った経路を濃く描く。古典的なモデルには時刻を置く場所がない。condition 付きのモデルでは1本のタプルが時刻の条件を持ち、条件が偽になると赤で示す。営業時間のルールを足す (ステージ3) までは、2つのグラフは同じである。グラフ中の user:* は全ユーザーを、within_hours は営業時間内だけ成立する関係を表す。',
+    en: 'Zanzibar treats permission as reachability: the question is whether a path of relationship tuples leads from the user to the relation. The path walked for the question above is drawn in ink.',
+    ja: 'Zanzibar は権限を到達可能性として扱い、ユーザーから関係までタプルの経路が繋がるかを問う。上で選択中の問いについて実際に辿った経路を濃く描く。',
+  },
+  graphLedeBefore: {
+    en: 'Until the business-hours rule is added at stage 3, the two models are the same.',
+    ja: '営業時間のルールを足すステージ3までは、2つのモデルは同じである。',
+  },
+  graphLedeHours: {
+    en: 'The classic model has nowhere to put the hour. With conditions, each document gets one more tuple, user:* (every user) within_hours, which holds only while its business_hours condition is true; it is drawn in red when it fails.',
+    ja: '古典的なモデルには時刻を置く場所がない。condition 付きのモデルでは、文書ごとに user:* (全ユーザー) が within_hours であるというタプルを1本足す。このタプルは business_hours の条件が真の間だけ成立し、偽になると赤で示す。',
   },
   scrollHint: {
     en: 'Scroll sideways to see the whole graph →',
     ja: '横にスクロールするとグラフ全体が見える →',
+  },
+  scrollHintTable: {
+    en: 'Scroll sideways to see every rule →',
+    ja: '横にスクロールするとすべてのルールが見える →',
   },
   graphAlt: { en: 'Relationship tuples and the path walked', ja: '関係タプルのグラフと探索経路' },
   variantClassic: {
@@ -185,7 +197,7 @@ export const UI = {
 
   rulesHeading: { en: 'The four rules', ja: '4つのルール' },
   rulesLede: {
-    en: 'Owner and Folder admin follow stored relationships, the ReBAC kind of rule. Office hours reads the request and Public reads a flag on the document, the ABAC kind. Anything these rules do not allow is denied: no rule mentions delete, so every delete is refused, and alice cannot even view her own design-doc, because it is not public and no rule lets an owner view.',
+    en: 'Owner and Folder admin follow stored relationships, the ReBAC kind of rule. Business hours reads the request and Public reads a flag on the document, the ABAC kind. Anything these rules do not allow is denied: no rule mentions delete, so every delete is refused, and alice cannot even view her own design-doc, because it is not public and no rule lets an owner view.',
     ja: '所有者とフォルダ管理者は保存された関係を辿るルールで、ReBAC の系統にあたる。営業時間はリクエストを、公開は文書のフラグを読むルールで、ABAC の系統にあたる。これらのルールが許可しないものはすべて拒否される。delete に触れるルールはないので削除はすべて拒否され、alice は自分の design-doc を閲覧することさえできない。公開されておらず、所有者に閲覧を許すルールもないからである。',
   },
   casesHeading: { en: 'The same rules, in production', ja: '同じルールを本番で使っている例' },
@@ -223,6 +235,10 @@ export const UI = {
   journeyAgreePartial: {
     en: 'The %2 of %3 engines that have loaded all answer %1.',
     ja: '読み込めた %2 / %3 エンジンはすべて「%1」と答えた。',
+  },
+  journeyDefaultDeny: {
+    en: 'No rule allows this request, so default deny decides it.',
+    ja: 'このリクエストを許可するルールがないため、デフォルト拒否で決まる。',
   },
   journeyTie: {
     en: 'The engines split evenly, so none of them can be called the odd one out.',
@@ -367,7 +383,7 @@ export const GUIDE = {
   factPublic: { en: '%1 is public', ja: '%1 は公開されている' },
   factPrivate: { en: '%1 is not public', ja: '%1 は公開されていない' },
   factHours: {
-    en: 'Office hours are 09:00 to 17:59.',
+    en: 'Business hours are 09:00 to 17:59.',
     ja: '営業時間は 9:00 から 17:59 まで。',
   },
   notStoredHead: { en: 'Not on the list:', ja: 'この一覧にないもの:' },
@@ -400,7 +416,7 @@ export const GUIDE = {
     ja: '4つのルールのうち3つは、前もって保存できる事実を使う。それらについては5つのエンジンすべての答えが一致する。ステージ1と2では不一致が1件もなく、このページで起きる不一致はすべて時刻をめぐるものである。',
   },
   take2: {
-    en: 'An engine can only weigh what its question carries. The hour reaches %1. It never reaches %2, so the office-hours rule cannot be written there at all; the app would have to check the hour itself before asking.',
+    en: 'An engine can only weigh what its question carries. The hour reaches %1. It never reaches %2, so the business-hours rule cannot be written there at all; the app would have to check the hour itself before asking.',
     ja: 'エンジンは、問いに入っているものしか判断材料にできない。時刻は %1 には届く。%2 には届かないため、営業時間のルールはそこではそもそも書けない。アプリが問い合わせる前に自分で時刻を確かめるしかない。',
   },
   take3: {

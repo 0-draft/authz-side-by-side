@@ -79,15 +79,15 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R1: {
     level: 'awkward',
     note: {
-      en: 'This page passes the resource as an opaque id, so ownership has to be expanded into one policy row per document and the table must be regenerated whenever a document is added. Casbin can avoid that in ABAC mode by passing the resource as an object and matching r.sub == r.obj.owner, at the cost of the policy table no longer being the whole policy.',
-      ja: 'このページでは resource を不透明な ID として渡すため、所有関係を document 1件ごとのポリシー行へ展開する必要があり、document が追加されるたびに表の再生成を要する。Casbin は ABAC モードで resource をオブジェクトとして渡し r.sub == r.obj.owner と記述すればこれを回避できるが、その場合はポリシー表がポリシーの全体ではなくなる。',
+      en: 'Casbin is handed only the document’s name, not who owns it, so the table needs one owner row per document, rebuilt whenever a document is added. Casbin can also be handed the whole document and compare its owner in the matcher, but then the rule no longer lives in the table.',
+      ja: 'Casbin に渡るのは文書の名前だけで、誰が所有者かは渡らない。そのため表に文書ごとの所有者の行が要り、文書が増えるたびに表を作り直す必要がある。文書そのものを渡して matcher で所有者を比べることもできるが、その場合ルールは表の外に出る。',
     },
   },
   R2: {
     level: 'native',
     note: {
-      en: 'Object grouping expresses document-to-folder membership, so a permission on the folder reaches the document.',
-      ja: 'object grouping により document と folder の所属関係を表現でき、folder に対する権限が document に波及する。',
+      en: 'A g row puts the document in its folder, so a permission on the folder reaches the document.',
+      ja: 'g の行で文書をフォルダに入れるので、フォルダへの権限が文書にも届く。',
     },
   },
   R3: {
@@ -100,8 +100,8 @@ const SUPPORT: Record<string, RequirementSupport> = {
   R4: {
     level: 'awkward',
     note: {
-      en: 'Needs both a wildcard row and a matching `|| p.sub == "*"` clause in the matcher.',
-      ja: 'ワイルドカード行と、matcher 側の `|| p.sub == "*"` の両方を用意する必要がある。',
+      en: 'Needs both a row for everyone (`p, *, postmortem, view`) and an extra clause in the matcher that lets `*` match any user.',
+      ja: '全員を表す行 (`p, *, postmortem, view`) と、`*` が誰にでも一致するようにする matcher 側の追加条件の、両方が要る。',
     },
   },
 };
@@ -149,8 +149,8 @@ export const casbinEngine: PolicyEngine = {
     id: 'casbin',
     name: 'Casbin',
     paradigm: {
-      en: 'A table of rules (policy.csv), and a model file whose matcher expression decides which row applies',
-      ja: 'ルールの表 (policy.csv) と、どの行が当てはまるかを matcher 式で決めるモデルファイル',
+      en: 'A table of rules (policy.csv), and one expression, the matcher, that says how a request has to match a row',
+      ja: 'ルールの表 (policy.csv) と、リクエストがどの行に当てはまるかを決める1本の式 (matcher)',
     },
     origin: 'Apache Casbin',
     tagline: {

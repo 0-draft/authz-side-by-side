@@ -16,7 +16,7 @@ export interface Scene {
 export const SCENES: Scene[] = [
   {
     id: 'early',
-    title: { en: 'Alice, 08:00', ja: 'Alice、8時' },
+    title: { en: 'Alice, 08:00', ja: 'Alice、08:00' },
     story: {
       en: 'Alice comes in an hour early to fix a typo in her own design doc. The office opens at 09:00, and the rule says no edits before then.',
       ja: 'Alice は始業前の 8 時に出社し、自分の設計書の誤字を直そうとしている。会社のルールでは編集は 9 時から。',
@@ -30,7 +30,7 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'admin',
-    title: { en: 'Bob, 14:00', ja: 'Bob、14時' },
+    title: { en: 'Bob, 14:00', ja: 'Bob、14:00' },
     story: {
       en: 'Bob does not own Alice’s doc, but he administers the engineering folder it lives in. In the afternoon he edits it.',
       ja: 'Bob は Alice の設計書のオーナーではないが、それが入っている engineering フォルダの管理者である。午後に編集しようとしている。',
@@ -44,7 +44,7 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'public',
-    title: { en: 'Alice, 23:00', ja: 'Alice、23時' },
+    title: { en: 'Alice, 23:00', ja: 'Alice、23:00' },
     story: {
       en: 'Late at night Alice opens Carol’s postmortem. She has no relationship to it, but Carol published it for everyone to read.',
       ja: '夜 23 時、Alice が Carol のポストモーテムを開く。Alice とこの文書には何の関係もないが、Carol は全員が読めるよう公開している。',
@@ -58,7 +58,7 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'delete',
-    title: { en: 'Carol, 10:00', ja: 'Carol、10時' },
+    title: { en: 'Carol, 10:00', ja: 'Carol、10:00' },
     story: {
       en: 'Carol tries to delete Alice’s design doc. None of the four rules says anything about deleting.',
       ja: 'Carol が Alice の設計書を削除しようとする。4つのルールはどれも削除について何も言っていない。',
