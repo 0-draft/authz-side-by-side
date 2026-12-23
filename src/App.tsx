@@ -1,7 +1,7 @@
 import { STAGE_QUESTION } from './core/stageQuestion';
 import { withCode } from './components/icons';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { ACTIONS, DEFAULT_SCENARIO, REQUIREMENTS, STEPS, enumerateRequests } from './core/scenario';
+import { ACTIONS, DEFAULT_SCENARIO, REQUIREMENTS, STEPS } from './core/scenario';
 import type { AccessRequest, Decision } from './core/scenario';
 import type { EngineResult, Evaluator, PolicyEngine } from './core/engine';
 import { cedarEngine } from './engines/cedar';
@@ -25,6 +25,7 @@ import { RegoEditor } from './components/RegoEditor';
 import { SourceTabs } from './components/SourceTabs';
 import { Opening } from './components/Opening';
 import { Journey, type Lane } from './components/Journey';
+import { MAP_HOURS, MAP_REQUESTS, OPENING_INDEX, OPENING_REQ } from './core/mapRequests';
 import { SCENES } from './core/scenes';
 import { CASES } from './core/cases';
 import { Cases } from './components/Cases';
@@ -59,21 +60,6 @@ const ALL_ENGINES: PolicyEngine[] = [
   rebacConditionsEngine,
 ];
 const SCENARIO = DEFAULT_SCENARIO;
-// mfa affects none of the requirements, so it is pinned to one value rather than
-// doubling the number of columns in the map for nothing. The hours are the two edges
-// of the business-hours window and the hour on each side of them, so the grid shows
-// the decision actually flipping rather than sampling the middle of the day twice.
-const MAP_HOURS = [8, 9, 17, 18];
-const MAP_REQUESTS = enumerateRequests(SCENARIO, MAP_HOURS, [true]);
-// The request the page opens on: the one the engines split over once every rule is in force.
-const OPENING_REQ = SCENES[0].req;
-const OPENING_INDEX = MAP_REQUESTS.findIndex(
-  (r) =>
-    r.subject === OPENING_REQ.subject &&
-    r.action === OPENING_REQ.action &&
-    r.resource === OPENING_REQ.resource &&
-    r.context.hour === OPENING_REQ.context.hour,
-);
 const REPO = 'https://github.com/0-draft/authz-side-by-side';
 
 /**

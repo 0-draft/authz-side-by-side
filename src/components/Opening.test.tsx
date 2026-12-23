@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DEFAULT_SCENARIO, STEPS } from '../core/scenario';
-import { SCENES } from '../core/scenes';
+import { MAP_REQUESTS, OPENING_INDEX, OPENING_REQ } from '../core/mapRequests';
 import { cedarEngine } from '../engines/cedar';
 import { casbinEngine } from '../engines/casbin';
 import { regoEngine } from '../engines/rego';
@@ -10,7 +10,7 @@ import type { Verdict } from '../core/verdicts';
 import { Opening } from './Opening';
 
 const engines = [cedarEngine, regoEngine, casbinEngine, rebacEngine, rebacConditionsEngine];
-const req = SCENES[0].req;
+const req = OPENING_REQ;
 const allRules = STEPS[STEPS.length - 1].requirements;
 const render = (verdicts: Verdict[]) =>
   renderToStaticMarkup(<Opening lang="en" req={req} verdicts={verdicts} />);
@@ -36,5 +36,20 @@ describe('the opening question', () => {
     );
     expect(html).toContain('data-state="pending"');
     expect(html).not.toContain('data-odd');
+  });
+
+  it('does not count an engine that failed as one that agrees', () => {
+    const html = render(
+      engines.map((e, i) =>
+        i === 1
+          ? { id: e.meta.id, decision: 'deny', error: 'failed to load' }
+          : { id: e.meta.id, decision: i === 3 ? 'allow' : 'deny' },
+      ),
+    );
+    expect(html).toContain('3 engines say');
+  });
+
+  it('is one of the requests in the map, which is where its answers come from', () => {
+    expect(MAP_REQUESTS[OPENING_INDEX]).toEqual(OPENING_REQ);
   });
 });

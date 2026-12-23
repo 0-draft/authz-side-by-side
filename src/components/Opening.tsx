@@ -34,6 +34,8 @@ export function Opening({
     ...verdicts.filter((v) => !odd.includes(v.id)),
     ...verdicts.filter((v) => odd.includes(v.id)),
   ];
+  // An engine that failed has not answered, so it is not one of the engines that agree.
+  const agreeing = verdicts.filter((v) => !v.error && !odd.includes(v.id)).length;
   const other = split.state === 'split' && split.decision === 'allow' ? 'deny' : 'allow';
 
   return (
@@ -58,7 +60,7 @@ export function Opening({
       </ul>
       <p className="opening-said">
         {split.state === 'split' && odd.length === 1
-          ? fill(t(UI.openingSplit), row.length - 1, word(other), word(split.decision))
+          ? fill(t(UI.openingSplit), agreeing, word(other), word(split.decision))
           : t(split.state === 'pending' ? UI.openingPending : UI.openingRead)}
       </p>
     </div>
