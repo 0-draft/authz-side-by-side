@@ -47,16 +47,16 @@ export const UI = {
   },
   openingAnswers: { en: 'The five engines answer', ja: '5つのエンジンの答え' },
   openingPending: {
-    en: 'All four rules are in force. Asking the five engines…',
-    ja: '4つのルールをすべて適用し、5つのエンジンに問い合わせている…',
+    en: 'Five engines have been given the same four rules. Asking them…',
+    ja: '5つのエンジンに同じ4つのルールを渡し、問い合わせている…',
   },
   openingSplit: {
-    en: 'Same four rules, same question: %1 engines say %2, one says %3. This page shows which one, and why.',
-    ja: '同じ4つのルールと同じ問いなのに、%1つは「%2」、1つだけが「%3」と答える。どれがなぜそう答えるのかを、このページで見ていく。',
+    en: 'Five engines were given the same four rules and asked this question. %1 say %2, one says %3. This page shows which one, and why.',
+    ja: '5つのエンジンに同じ4つのルールを渡して、同じことを聞いた。%1つは「%2」、1つだけが「%3」と答える。どれがなぜそう答えるのかを、このページで見ていく。',
   },
   openingRead: {
-    en: 'Same four rules, same question, five engines. This page compares how each one gets to its answer.',
-    ja: '同じ4つのルール、同じ問い、5つのエンジン。それぞれがどう答えに至るかを、このページで比べる。',
+    en: 'Five engines were given the same four rules and asked this question. This page compares how each one gets to its answer.',
+    ja: '5つのエンジンに同じ4つのルールを渡して、同じことを聞いた。それぞれがどう答えに至るかを、このページで比べる。',
   },
   regoLoading: {
     en: 'Loading the OPA compiler, a WebAssembly module of about 8 MB gzipped (40 MB unpacked). Rego joins the comparison when it arrives.',

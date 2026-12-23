@@ -46,7 +46,7 @@ describe('the opening question', () => {
           : { id: e.meta.id, decision: i === 3 ? 'allow' : 'deny' },
       ),
     );
-    expect(html).toContain('3 engines say');
+    expect(html).toContain('3 say');
   });
 
   it('is one of the requests in the map, which is where its answers come from', () => {
