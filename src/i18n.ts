@@ -45,6 +45,19 @@ export const UI = {
     en: 'Every app has to decide who may do what. Here one small office’s four rules are handed to five authorization engines: Cedar, OPA / Rego, Casbin, Zanzibar-style ReBAC, and ReBAC with conditions. Four of them always agree. One cannot write the third rule at all.',
     ja: 'どんなアプリも「誰が何をしてよいか」を決めなければならない。このページでは、小さな会社の4つのルールを Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC、ReBAC + Conditions (条件付き ReBAC) の5つの認可エンジンに渡す。4つは常に同じ答えを出す。残る1つは3つ目のルールを表現できない。',
   },
+  openingAnswers: { en: 'The five engines answer', ja: '5つのエンジンの答え' },
+  openingPending: {
+    en: 'All four rules are in force. Asking the five engines…',
+    ja: '4つのルールをすべて適用し、5つのエンジンに問い合わせている…',
+  },
+  openingSplit: {
+    en: 'Same four rules, same question: %1 engines say %2, one says %3. This page shows which one, and why.',
+    ja: '同じ4つのルールと同じ問いなのに、%1つは「%2」、1つだけが「%3」と答える。どれがなぜそう答えるのかを、このページで見ていく。',
+  },
+  openingRead: {
+    en: 'Same four rules, same question, five engines. This page compares how each one gets to its answer.',
+    ja: '同じ4つのルール、同じ問い、5つのエンジン。それぞれがどう答えに至るかを、このページで比べる。',
+  },
   regoLoading: {
     en: 'Loading the OPA compiler, a WebAssembly module of about 8 MB gzipped (40 MB unpacked). Rego joins the comparison when it arrives.',
     ja: 'OPA コンパイラ (gzip で約 8 MB、展開後 40 MB の WebAssembly) を読み込み中。完了すると Rego が比較に加わる。',

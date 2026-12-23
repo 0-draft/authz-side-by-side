@@ -23,6 +23,7 @@ import { deriveOutcome, rowKey } from './core/outcome';
 import { RebacGraph } from './components/RebacGraph';
 import { RegoEditor } from './components/RegoEditor';
 import { SourceTabs } from './components/SourceTabs';
+import { Opening } from './components/Opening';
 import { Journey, type Lane } from './components/Journey';
 import { SCENES } from './core/scenes';
 import { CASES } from './core/cases';
@@ -64,6 +65,15 @@ const SCENARIO = DEFAULT_SCENARIO;
 // the decision actually flipping rather than sampling the middle of the day twice.
 const MAP_HOURS = [8, 9, 17, 18];
 const MAP_REQUESTS = enumerateRequests(SCENARIO, MAP_HOURS, [true]);
+// The request the page opens on: the one the engines split over once every rule is in force.
+const OPENING_REQ = SCENES[0].req;
+const OPENING_INDEX = MAP_REQUESTS.findIndex(
+  (r) =>
+    r.subject === OPENING_REQ.subject &&
+    r.action === OPENING_REQ.action &&
+    r.resource === OPENING_REQ.resource &&
+    r.context.hour === OPENING_REQ.context.hour,
+);
 const REPO = 'https://github.com/0-draft/authz-side-by-side';
 
 /**
@@ -384,15 +394,15 @@ export default function App() {
   const heading = (id: string, text: string, focusable = false) => (
     <h2 id={id} tabIndex={focusable ? -1 : undefined}>
       <span className="ch-n" aria-hidden="true">
-        {String(chapterNo(id)).padStart(2, '0')}
+        {chapterNo(id)}
       </span>
       {text}
     </h2>
   );
-  // The lab's parts are numbered under its chapter, so "06.2" can be pointed at.
+  // The lab's parts are numbered under its chapter, so "5.2" can be pointed at.
   const labPart = (n: number) => (
     <span className="ch-n" aria-hidden="true">
-      {String(chapterNo('lab-h')).padStart(2, '0')}.{n}
+      {chapterNo('lab-h')}.{n}
     </span>
   );
   const nextStep = STEPS.find((s) => s.id === stepId + 1);
@@ -461,6 +471,15 @@ export default function App() {
         </div>
         <div className="masthead-body">
           <h1>{t(UI.title)}</h1>
+          <Opening
+            lang={lang}
+            req={OPENING_REQ}
+            verdicts={ALL_ENGINES.map((e) => ({
+              id: e.meta.id,
+              decision: rows[rowKey(lastStep, e.meta.id)]?.[OPENING_INDEX],
+              error: failures[e.meta.id],
+            }))}
+          />
           <div className="intro">
             <p>{t(UI.intro)}</p>
             <p className="intro-read">{t(GUIDE.readFromTop)}</p>
@@ -474,7 +493,7 @@ export default function App() {
             {chapters.map(([id, label], i) => (
               <li key={id}>
                 <a href={`#${id}`}>
-                  <span className="ch-n">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="ch-n">{i + 1}</span>
                   {t(label)}
                 </a>
               </li>
@@ -608,7 +627,7 @@ export default function App() {
                   }
                 }}
               >
-                {fill(t(GUIDE.nextRule), t(REQUIREMENTS[nextStep.added].label))} →
+                {fill(t(GUIDE.nextRule), t(REQUIREMENTS[nextStep.added].label))}
               </button>
             ) : (
               <p className="next-rule-done" tabIndex={-1} ref={doneRef}>
