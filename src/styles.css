@@ -2814,6 +2814,9 @@ textarea {
   cursor: pointer;
   color: var(--ink-3);
 }
+.case-more > :not(summary) {
+  margin-top: 10px;
+}
 .case-more .case-code {
   overflow-x: auto;
 }
