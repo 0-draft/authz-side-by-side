@@ -255,13 +255,16 @@ export function Takeaways({ lang, facts }: { lang: Lang; facts: TakeawayFacts })
 export function Glossary({ lang }: { lang: Lang }) {
   const t = tr(lang);
   return (
-    <dl className="glossary">
-      {GUIDE.glossary.map((g) => (
-        <div key={g.term.en}>
-          <dt>{t(g.term)}</dt>
-          <dd>{t(g.def)}</dd>
-        </div>
-      ))}
-    </dl>
+    <details className="map-more">
+      <summary>{fill(t(GUIDE.glossShow), GUIDE.glossary.length)}</summary>
+      <dl className="glossary">
+        {GUIDE.glossary.map((g) => (
+          <div key={g.term.en}>
+            <dt>{t(g.term)}</dt>
+            <dd>{t(g.def)}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }

@@ -16,3 +16,9 @@ export const STAGE_QUESTION: Record<string, AccessRequest> = {
   R3: { subject: 'alice', action: 'edit', resource: 'design-doc', context: { hour: 8, mfa: true } },
   R4: { subject: 'bob', action: 'view', resource: 'postmortem', context: { hour: 9, mfa: true } },
 };
+
+/**
+ * The stage the lab opens at: the first one where the engines disagree, so a disagreement
+ * is the first thing it shows. stageQuestion.test.ts checks that with the real engines.
+ */
+export const OPENING_STAGE = 3;

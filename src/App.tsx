@@ -1,4 +1,4 @@
-import { STAGE_QUESTION } from './core/stageQuestion';
+import { OPENING_STAGE, STAGE_QUESTION } from './core/stageQuestion';
 import { withCode } from './components/icons';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ACTIONS, DEFAULT_SCENARIO, REQUIREMENTS, STEPS } from './core/scenario';
@@ -24,6 +24,7 @@ import { RebacGraph } from './components/RebacGraph';
 import { RegoEditor } from './components/RegoEditor';
 import { SourceTabs } from './components/SourceTabs';
 import { Opening } from './components/Opening';
+import { Verdict } from './components/Verdict';
 import { Journey, type Lane } from './components/Journey';
 import { MAP_HOURS, MAP_REQUESTS, OPENING_INDEX, OPENING_REQ } from './core/mapRequests';
 import { SCENES } from './core/scenes';
@@ -115,10 +116,10 @@ async function decideAll(ev: Evaluator): Promise<Decision[]> {
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(readStoredLang);
-  const [stepId, setStepId] = useState(1);
+  const [stepId, setStepId] = useState(OPENING_STAGE);
   // The furthest stage opened so far. Later stages keep their result hidden, so the lab
   // can ask the reader to guess before the stage bar gives the answer away.
-  const [reached, setReached] = useState(1);
+  const [reached, setReached] = useState(OPENING_STAGE);
   const goStage = (id: number) => {
     setStepId(id);
     // Open the stage on a question its new rule changes, so the rule is seen at work.
@@ -129,13 +130,9 @@ export default function App() {
   const [regoReady, setRegoReady] = useState(false);
   const [rows, setRows] = useState<Record<string, Decision[]>>({});
   const [failures, setFailures] = useState<Record<string, string>>({});
-  const [req, setReq] = useState<AccessRequest>({
-    subject: 'alice',
-    action: 'edit',
-    resource: 'design-doc',
-    // 08:00 is the hour before opening, which is where the classic model parts ways.
-    context: { hour: MAP_HOURS[0], mfa: true },
-  });
+  const [req, setReq] = useState<AccessRequest>(
+    STAGE_QUESTION[STEPS.find((s) => s.id === OPENING_STAGE)!.added],
+  );
   // Every engine's answer to the current question at each hour of the day. Stored with
   // the question it answers, so a late result for an old question is never drawn.
   const [day, setDay] = useState<{ key: string; results: Record<string, EngineResult[]> }>({
@@ -334,6 +331,8 @@ export default function App() {
   );
   // null means "still evaluating", which must not render as "everything agrees".
   const clashCount = outcome ? outcome.clash.filter(Boolean).length : null;
+  const clashing = outcome ? MAP_REQUESTS.filter((_, i) => outcome.clash[i]) : [];
+  const listed = (xs: string[]) => new Intl.ListFormat(lang).format(new Set(xs));
   const tally = tallyState(clashCount, compared.length, ALL_ENGINES.length);
 
   const projections = engines.map((e) => ({
@@ -457,6 +456,7 @@ export default function App() {
         </div>
         <div className="masthead-body">
           <h1>{t(UI.title)}</h1>
+          <Verdict lang={lang} engines={ALL_ENGINES.map((e) => e.meta)} />
           <Opening
             lang={lang}
             req={OPENING_REQ}
@@ -725,6 +725,12 @@ export default function App() {
               ) : (
                 <>
                   <b>{clashCount}</b> {fill(t(UI.tallyClash), MAP_REQUESTS.length)}
+                  {lang === 'ja' ? '' : ' '}
+                  {fill(
+                    t(UI.tallyWhere),
+                    listed(clashing.map((r) => r.action)),
+                    listed(clashing.map((r) => hh(r.context.hour))),
+                  )}
                 </>
               )}
             </p>

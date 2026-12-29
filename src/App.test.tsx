@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import App from './App';
 import { RequestMap } from './components/RequestMap';
 import { DEFAULT_SCENARIO, STEPS, enumerateRequests } from './core/scenario';
+import { hh } from './core/day';
+import { OPENING_STAGE, STAGE_QUESTION } from './core/stageQuestion';
 import { expectedDecision } from './core/oracle';
 import { cedarEngine } from './engines/cedar';
 import { casbinEngine } from './engines/casbin';
@@ -36,6 +38,34 @@ describe('first paint', () => {
     expect(html).not.toContain('data-tally="agree"');
     expect(html).not.toContain('data-tally="agree-partial"');
     expect(html).not.toContain('data-tally="disagree"');
+  });
+});
+
+describe('what the page leads with', () => {
+  const html = renderToStaticMarkup(<App />);
+
+  it('gives every engine exactly one verdict line, before the first chapter', () => {
+    const lines = [...html.matchAll(/data-engines="([^"]*)"/g)];
+    const named = lines.flatMap((m) => m[1].split(' '));
+    const engines = [cedarEngine, regoEngine, casbinEngine, rebacEngine, rebacConditionsEngine];
+    expect(named.sort()).toEqual(engines.map((e) => e.meta.id).sort());
+    expect(lines.at(-1)!.index).toBeLessThan(html.indexOf('id="primer-h"'));
+  });
+
+  it('opens the lab at the opening stage, on that stage’s question', () => {
+    const current = html.match(/aria-current="step"[^>]*><span class="sb-n">(\d)</)?.[1];
+    expect(Number(current)).toBe(OPENING_STAGE);
+    const q = STAGE_QUESTION[STEPS.find((s) => s.id === OPENING_STAGE)!.added];
+    const ask = html.slice(html.indexOf('class="question"'));
+    const picked = [...ask.matchAll(/<option[^>]*selected=""[^>]*>([^<]*)</g)].slice(0, 4);
+    expect(picked.map((m) => m[1])).toEqual([q.subject, q.action, q.resource, hh(q.context.hour)]);
+  });
+
+  it('keeps the request matrix folded', () => {
+    const grid = html.indexOf('class="rmap"');
+    const fold = html.lastIndexOf('<details', grid);
+    expect(grid).toBeGreaterThan(-1);
+    expect(html.slice(fold, grid)).toMatch(/^<details class="map-more"><summary>/);
   });
 });
 

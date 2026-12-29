@@ -44,7 +44,7 @@ The walkthrough is animated. Pick a moment (Alice editing her own doc at 08:00, 
 
 After the takeaways, eight cards tie each rule to a system that faced it in production: Google Drive's folder inheritance in the Zanzibar paper, Netflix adding SpiceDB caveats when relationships alone left new servers locked out, AWS Verified Access writing Cedar against request `context`, Airbnb's Himeji, Uber's CEL conditions, Gatekeeper's Rego, Argo CD's Casbin RBAC, and the First American Financial exposure as the cost of having no check at all. Every card cites its source (folded under the card's details), and a test holds each card's "Play this" moment to the rule the card is about.
 
-The lab starts with only the first rule and adds the rest one at a time, and asks one question at every hour of the day: each engine's answer is drawn as a timing trace, with the hours where they disagree marked in red. Below it, all 72 requests of the stage can be opened, laid out by action, resource and hour.
+The page opens with one line on what each kind of engine is, and the rest of it backs those lines up. The lab opens at stage 3, the first stage where the engines disagree, with the other stages one click away. It asks one question at every hour of the day: each engine's answer is drawn as a timing trace, with the hours where they disagree marked in red. Below it, all 72 requests of the stage can be opened, laid out by action, resource and hour.
 
 The Rego policy can also be edited on the page. OPA compiles each edit, runs it against every request in the map, and lists the requests whose decision changed from the shipped policy.
 

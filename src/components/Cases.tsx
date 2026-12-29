@@ -21,17 +21,17 @@ export function Cases({ lang, cases, engineName, onTry }: Props) {
             <p className="case-engine">{c.engines.map(engineName).join(' / ')}</p>
           </header>
           <h3 className="case-title">{t(c.title)}</h3>
-          <p className="case-problem">{t(c.problem)}</p>
-          <p className="case-how">{t(c.how)}</p>
           {c.scene && (
             <button type="button" className="case-try" onClick={() => onTry(c.scene!)}>
               {t(UI.casesTry)}
             </button>
           )}
-          {/* The code, the figures and the citations stay one click away: the card's job
+          {/* The story, the code and the citations stay one click away: the card's job
               is the link between a real system and a rule on this page. */}
           <details className="case-more">
             <summary>{t(GUIDE.casesMore)}</summary>
+            <p className="case-problem">{t(c.problem)}</p>
+            <p className="case-how">{t(c.how)}</p>
             {c.snippet && (
               <pre className="case-code" tabIndex={0}>
                 <code>{c.snippet}</code>

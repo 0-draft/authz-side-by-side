@@ -45,6 +45,7 @@ export const UI = {
     en: 'Every app has to decide who may do what. Here one small office’s four rules are handed to five authorization engines: Cedar, OPA / Rego, Casbin, Zanzibar-style ReBAC, and ReBAC with conditions. Four of them always agree. One cannot write the third rule at all.',
     ja: 'どんなアプリも「誰が何をしてよいか」を決めなければならない。このページでは、小さな会社の4つのルールを Cedar、OPA / Rego、Casbin、Zanzibar 型の ReBAC、ReBAC + Conditions (条件付き ReBAC) の5つの認可エンジンに渡す。4つは常に同じ答えを出す。残る1つは3つ目のルールを表現できない。',
   },
+  verdictLabel: { en: 'The engines in one line each', ja: '各エンジンを1行で' },
   openingAnswers: { en: 'The five engines answer', ja: '5つのエンジンの答え' },
   openingPending: {
     en: 'Five engines have been given the same four rules. Asking them…',
@@ -128,6 +129,11 @@ export const UI = {
   tallyClash: {
     en: 'of %1 requests get different answers.',
     ja: '/ %1 通りで判定が分かれた。',
+  },
+
+  tallyWhere: {
+    en: 'All of them ask to %1, at %2.',
+    ja: 'すべて %1 のリクエストで、時刻は %2。',
   },
 
   graphHeading: { en: 'How the ReBAC models reach their answer', ja: 'ReBAC モデルの判定過程' },
@@ -232,15 +238,15 @@ export const UI = {
   },
   casesHeading: { en: 'The same rules, in production', ja: '同じルールを本番で使っている例' },
   casesLede: {
-    en: 'Each rule on this page is a small copy of a problem a real company wrote about. “Play this” runs the matching moment in chapter %1; the code, figures and sources are under each card’s details.',
-    ja: 'このページの各ルールは、実在の企業が書き残した問題の縮小版である。「再生する」を押すと %1 章で対応する場面を流す。コード、数字、出典は各カードの「詳細と出典」にある。',
+    en: 'Each rule on this page is a small copy of a problem a real company wrote about. “Play this” runs the matching moment in chapter %1; what the company faced, how it solved it, the code and the sources are under each card’s details.',
+    ja: 'このページの各ルールは、実在の企業が書き残した問題の縮小版である。「再生する」を押すと %1 章で対応する場面を流す。何に困りどう解いたか、コード、出典は各カードの「詳細と出典」にある。',
   },
   casesTry: { en: 'Play this', ja: '再生する' },
   casesSource: { en: 'Source:', ja: '出典:' },
   labHeading: { en: 'The lab: add the rules one at a time', ja: 'ラボ: ルールを1つずつ足していく' },
   labLede: {
-    en: 'Stage 1 starts with the Owner rule alone; each later stage adds one more, and everything below is recomputed. Before you click a stage, guess which engine, if any, will start answering differently. A quick way through: click all four stages and watch the stage bar and the question below change, then read the parts below at stage 3, where the engines split.',
-    ja: 'ステージ1は所有者のルールだけで始まり、ステージが進むごとにルールが1つ増え、以下がすべて再計算される。ステージを押す前に、どのエンジンの答えが他と分かれ始めるかを予想してみてほしい。手早く進めるなら、まず4つのステージを順に押してステージバーと下の問いの変化を見て、そのあとエンジンの答えが分かれるステージ3で下の各節を読むとよい。',
+    en: 'The lab opens at stage 3, where the Business hours rule arrives and the engines first split. Stage 1 has the Owner rule alone and stage 2 adds Folder admin; go back to either and every engine agrees. Each stage adds one rule, and everything below is recomputed. Before you open stage 4, guess whether its rule will split them further.',
+    ja: 'ラボはステージ3から始まる。営業時間のルールが加わり、エンジンの答えが初めて分かれるステージである。ステージ1は所有者のルールだけ、ステージ2はそこにフォルダ管理者を足したもので、どちらに戻っても全エンジンの答えが一致する。ステージごとにルールが1つ増え、以下がすべて再計算される。ステージ4を開く前に、そのルールで答えがさらに分かれるかを予想してみてほしい。',
   },
   journeyHeading: { en: 'Follow one request', ja: '1つのリクエストを追いかける' },
   journeyLede: {
@@ -297,6 +303,43 @@ export const UI = {
   },
   source: { en: 'Source on GitHub', ja: 'GitHub のソース' },
 } satisfies Record<string, L>;
+
+/**
+ * One line per kind of engine, shown before anything else. Each line has to be visible in
+ * the lab: Cedar's typed entities and Rego's JSON in the sources, Casbin's table and
+ * matcher in policy.csv and model.conf, ReBAC's paths in the relationship graph.
+ */
+export const VERDICT: { engines: string[]; name?: string; line: L }[] = [
+  {
+    engines: ['rego'],
+    line: {
+      en: 'a general-purpose decision engine over any JSON',
+      ja: '任意の JSON を扱う汎用の判定エンジン',
+    },
+  },
+  {
+    engines: ['cedar'],
+    line: {
+      en: 'a typed authorization language, deliberately limited',
+      ja: '意図的に機能を絞った、型のある認可専用言語',
+    },
+  },
+  {
+    engines: ['casbin'],
+    line: {
+      en: 'a library you embed: rules as a table, plus a matcher',
+      ja: 'アプリに組み込むライブラリ。ルールは表と matcher で書く',
+    },
+  },
+  {
+    engines: ['rebac', 'rebac-cond'],
+    name: 'ReBAC',
+    line: {
+      en: 'a database of relationships: permission is a path through them',
+      ja: '関係のデータベース。経路が繋がれば許可になる',
+    },
+  },
+];
 
 export const JOURNEY_FIELD = {
   subject: { en: 'who', ja: '誰が' },
@@ -477,6 +520,7 @@ export const GUIDE = {
     en: 'The words this page uses, in the sense it uses them.',
     ja: 'このページで使う言葉と、ここでの意味。',
   },
+  glossShow: { en: 'Show all %1 terms', ja: '%1 語をすべて表示' },
   glossary: [
     {
       term: { en: 'Authentication', ja: '認証 (authentication)' },
