@@ -1,5 +1,5 @@
 // Comparing the engines' rows for one stage.
-import type { Decision } from './scenario';
+import type { AccessRequest, Action, Decision } from './scenario';
 
 export interface MapOutcome {
   /** engine id -> the decision for each request, in request order */
@@ -64,4 +64,20 @@ export function deriveOutcome(
   }
 
   return { decisions, clash, minority, breaks };
+}
+
+/**
+ * The hours at which each action splits, for the actions that split at all. Hours stay
+ * with their action: two flat lists would also describe requests the engines agree on.
+ */
+export function splitTimes(
+  requests: readonly AccessRequest[],
+  clash: readonly boolean[],
+): [Action, number[]][] {
+  const out = new Map<Action, Set<number>>();
+  requests.forEach((r, i) => {
+    if (!clash[i]) return;
+    out.set(r.action, (out.get(r.action) ?? new Set()).add(r.context.hour));
+  });
+  return [...out].map(([action, hours]) => [action, [...hours].sort((a, b) => a - b)]);
 }

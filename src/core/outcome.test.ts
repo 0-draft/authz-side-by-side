@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { deriveOutcome, rowKey } from './outcome';
+import { DEFAULT_SCENARIO, enumerateRequests } from './scenario';
+import { splitTimes, deriveOutcome, rowKey } from './outcome';
 import type { Decision } from './scenario';
 
 const A: Decision = 'allow';
@@ -33,5 +34,32 @@ describe('deriving one stage’s comparison', () => {
     expect(o.clash).toEqual([true]);
     expect(o.minority).toEqual([[]]);
     expect(o.breaks).toEqual({ a: 0, b: 0 });
+  });
+});
+
+describe('splitTimes', () => {
+  it('keeps each hour with the action that split at it', () => {
+    const requests = enumerateRequests(DEFAULT_SCENARIO, [8, 18]);
+    const clash = requests.map(
+      (r) =>
+        (r.action === 'edit' && r.context.hour === 8) ||
+        (r.action === 'view' && r.context.hour === 18),
+    );
+    expect(new Map(splitTimes(requests, clash))).toEqual(
+      new Map([
+        ['view', [18]],
+        ['edit', [8]],
+      ]),
+    );
+  });
+
+  it('names nothing when nothing splits', () => {
+    const requests = enumerateRequests(DEFAULT_SCENARIO, [8, 18]);
+    expect(
+      splitTimes(
+        requests,
+        requests.map(() => false),
+      ),
+    ).toEqual([]);
   });
 });

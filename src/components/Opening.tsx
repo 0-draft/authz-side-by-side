@@ -2,7 +2,7 @@
 // engines answer to it.
 //
 // The answers are the engines' own, but not their names. Which one is out of line is what
-// the lab asks the reader to guess, so this stops at the count.
+// the lab opens on, so this stops at the count.
 import type { AccessRequest } from '../core/scenario';
 import { hh } from '../core/day';
 import { splitOf, type Verdict } from '../core/verdicts';
