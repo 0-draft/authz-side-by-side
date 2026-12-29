@@ -19,7 +19,7 @@ import { ensureRegoLoaded } from './engines/regoRuntime';
 import { DayChart } from './components/DayChart';
 import { DAY_HOURS, hh, minorityAt, splitHours } from './core/day';
 import { MapKey, RequestMap } from './components/RequestMap';
-import { deriveOutcome, rowKey } from './core/outcome';
+import { deriveOutcome, rowKey, splitTimes } from './core/outcome';
 import { RebacGraph } from './components/RebacGraph';
 import { RegoEditor } from './components/RegoEditor';
 import { SourceTabs } from './components/SourceTabs';
@@ -331,8 +331,6 @@ export default function App() {
   );
   // null means "still evaluating", which must not render as "everything agrees".
   const clashCount = outcome ? outcome.clash.filter(Boolean).length : null;
-  const clashing = outcome ? MAP_REQUESTS.filter((_, i) => outcome.clash[i]) : [];
-  const listed = (xs: string[]) => new Intl.ListFormat(lang).format(new Set(xs));
   const tally = tallyState(clashCount, compared.length, ALL_ENGINES.length);
 
   const projections = engines.map((e) => ({
@@ -728,8 +726,15 @@ export default function App() {
                   {lang === 'ja' ? '' : ' '}
                   {fill(
                     t(UI.tallyWhere),
-                    listed(clashing.map((r) => r.action)),
-                    listed(clashing.map((r) => hh(r.context.hour))),
+                    splitTimes(MAP_REQUESTS, outcome?.clash ?? [])
+                      .map(([action, hours]) =>
+                        fill(
+                          t(UI.tallyAt),
+                          action,
+                          new Intl.ListFormat(lang).format(hours.map(hh)),
+                        ),
+                      )
+                      .join(lang === 'ja' ? '、' : '; '),
                   )}
                 </>
               )}

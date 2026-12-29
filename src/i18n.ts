@@ -132,9 +132,10 @@ export const UI = {
   },
 
   tallyWhere: {
-    en: 'All of them ask to %1, at %2.',
-    ja: 'すべて %1 のリクエストで、時刻は %2。',
+    en: 'The splits: %1.',
+    ja: '分かれたのは %1。',
   },
+  tallyAt: { en: '%1 at %2', ja: '%1 (%2)' },
 
   graphHeading: { en: 'How the ReBAC models reach their answer', ja: 'ReBAC モデルの判定過程' },
   graphLede: {
