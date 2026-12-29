@@ -64,7 +64,7 @@ jobs:
           fi
 
       - name: Keep the built site for the deploy job
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7
         with:
           name: site
@@ -101,7 +101,7 @@ jobs:
   # to production while CI went red beside it.
   deploy:
     needs: [verify, gofmt]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
